@@ -156,3 +156,31 @@ table{font-size:14px}th,td{padding:8px 6px}
 .where tr{padding-block:10px;border-bottom:1px solid var(--line)}
 .where th,.where td{border:0;padding:2px 0}.where td:empty{display:none}
 }
+
+/* CDDと製品の地図 */
+.ref-web{color:var(--con)}
+.notice b{display:block}.notice p{margin:0;max-width:60em}
+.stack{table-layout:auto}
+.wide1 th:first-child{white-space:normal;width:34%}
+.nest,.nest ol{list-style:none;padding:0}
+.nest li{border:1px solid var(--line);border-left:4px solid var(--txt);background:var(--card);border-radius:4px;padding:10px 14px;margin:0}
+.nest ol{margin-top:8px}
+.nest b{margin-right:12px}.nest span{color:var(--sub);font-size:15px}
+.nest ol ol li:nth-child(1){background:var(--zone)}
+.nest ol ol ol li:nth-child(1){background:var(--card)}
+.nest ol ol ol ol li{border-left-color:var(--hot)}
+.grid td{font-weight:700;color:var(--api)}.grid td.no{color:var(--sub);font-weight:400}.grid td.go{color:var(--con)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px;margin-top:14px}
+.two h3{font-size:15px;color:var(--sub)}
+.plist{list-style:none;padding:0}.plist li{padding-block:10px;border-top:1px solid var(--line);margin:0}.plist b{font-size:17px}
+@media(max-width:640px){
+.two{grid-template-columns:minmax(0,1fr)}
+.nest li{padding:8px 0 8px 8px}.nest span{display:block}
+table.stack thead{display:none}
+table.stack,.stack tbody,.stack tr,.stack th,.stack td{display:block;width:auto!important}
+table.stack tr{padding-block:10px;border-bottom:1px solid var(--line)}
+table.stack th,table.stack td{border:0;padding:2px 0}
+}
+.cell{align-content:center}.chip{align-self:center}
+.notice+.jump,p+.notice,section+.notice{margin-top:20px}
+.grid th,.grid td{white-space:nowrap}

@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "content"))
 sys.dont_write_bytecode = True
 from services import GROUPS, NRCS, SERVICES  # noqa: E402
 from pages import DOC_GROUPS, DTC_BITS, ISO_CH, VJ_CH, WHERE  # noqa: E402
+import vector as V  # noqa: E402
 
 DOCS = ROOT / "docs"
 REFS = json.loads((ROOT / "content/refs.json").read_text())
@@ -21,9 +22,20 @@ esc = html.escape
 errors = []
 
 MARK = {"R": ("読む", "r"), "H": ("必要なとき", "h"), "S": ("飛ばす", "s")}
-NAV = [("index", "全体像"), ("where", "逆引き"), ("docs", "文書案内"), ("common", "共通ルール"), ("services", "サービス事典")]
+NAV = [("index", "全体像"), ("where", "逆引き"), ("docs", "文書案内"), ("common", "共通ルール"), ("services", "サービス事典"), ("cdd", "CDD"), ("vector", "製品の地図")]
 ISO_ANCHORS = {c[0] for c in ISO_CH} | {s[0] for c in ISO_CH for s in c[4]}
-VJ_PAGES = sorted({c[1] for c in VJ_CH} | {i[0] for c in VJ_CH for i in c[5]})
+
+
+def book_pages(chapters):
+    return sorted({c[1] for c in chapters} | {i[0] for c in chapters for i in c[5]})
+
+
+VJ_PAGES = book_pages(VJ_CH)
+# 参照のキー: (表示名, 正式名, 案内ページ, 総ページ数, 案内にあるページ)
+BOOKS = {b[0]: (n, f"{full} 設定のヒント（{b[1]}）", pg, last, book_pages(b[4]))
+         for bs, full, pg, names, lasts in ((V.CANDELA, "CANdelaStudio", "candela", ("CANdela初級", "CANdela中上級"), (102, 39)),
+                                            (V.INDIGO, "Indigo", "indigo", ("Indigo初級", "Indigo中上級"), (103, 8)))
+         for b, n, last in zip(bs, names, lasts)}
 
 
 CH16 = {"16.1": "17.1", "16.3": "17.2", "16.4": "17.3", "16.5": "17.4"}  # 16章だけは節の分け方も変わった
@@ -74,6 +86,18 @@ def ref(kind, arg, base, where):
             return bad()
         near = max(q for q in VJ_PAGES if q <= p)
         return f'<a class="ref ref-vj" href="{base}hajimete.html#p{near}" title="ベクター「はじめての診断」p.{p}">はじめて p.{p}</a>'
+    if kind in BOOKS:
+        name, full, pg, last, pages = BOOKS[kind]
+        p = int(arg)
+        if not pages[0] <= p <= last:
+            return bad()
+        near = max(q for q in pages if q <= p)
+        return f'<a class="ref ref-vj" href="{base}{pg}.html#{kind}-{near}" title="ベクター「{full}」p.{p}">{name} p.{p}</a>'
+    if kind == "web":
+        if arg not in V.WEB:
+            return bad()
+        name, url = V.WEB[arg]
+        return f'<a class="ref ref-web" href="{url}" target="_blank" rel="noopener" title="公式サイトを開く">{esc(name)} 公式</a>'
     if kind == "svc":
         if arg not in SERVICES:
             return bad()
@@ -153,6 +177,9 @@ def build_search():
     rows += [[f"DTCの状態 ビット{b}：{j}", e, "common.html#dtc"] for b, e, j, n in DTC_BITS]
     rows += [[d[0], d[1], d[3] or "docs.html"] for g in DOC_GROUPS for d in g[1]]
     rows += [[f"ISO 14229-1 {iso_label(c[0])}" + ("" if c[0][0].isalpha() else "章") + f" {re.sub('^附属書. ', '', c[2])}", c[3], f"iso14229-1.html#c{c[0]}"] for c in ISO_CH]
+    rows += [[f"CDD：{a}", re.sub(r"^同上。?", "サポートするインターフェイス　", p), "cdd.html#lookup"] for a, p, _ in V.CDD_WHERE]
+    rows += [[f"CDDの言葉：{a}", m, "cdd.html#words"] for a, m, _, _ in V.CDD_WORDS]
+    rows += [[p[0], f"{x[0]}　{p[1]}", f"vector.html#s{i}"] for i, x in enumerate(V.PRODUCTS, 1) for p in x[2] + x[3]]
     clean = [[re.sub(r"\[\[[^\]]*\]\]", "", x) for x in r] for r in rows]
     (DOCS / "js/search-data.js").write_text("window.SEARCH = " + json.dumps(clean, ensure_ascii=False, separators=(",", ":")) + ";\n")
     return [r[2] for r in rows]
@@ -174,7 +201,7 @@ def build_index():
         ("ECUの記録係", "故障を残す", "検査の結果から故障を判定し、DTCとして記録する。", [("AUTOSAR Dem", "")]),
         ("守り", "だれに許すか", "法規と、開発の進め方の規格。", [("UN R155", ""), ("UN R156", ""), ("ISO/SAE 21434", ""), ("ISO 24089", "")]),
     ]
-    arch = "".join(f'<div class="layer"><h3>{esc(n)}<small>{esc(d)}</small></h3><div class="cell">' + "".join(f'<a class="chip {c}" href="{"iso14229-1" if c else "docs"}.html">{esc(x)}</a>' for x, c in cs) + f"<small>{esc(w)}</small></div></div>" for n, d, w, cs in layers)
+    arch = "".join(f'<div class="layer"><h3>{esc(n)}<small>{esc(d)}</small></h3><div class="cell">' + "".join(f'<a class="chip {c}" href="{"iso14229-1" if c else "cdd" if x == "CDD" else "docs"}.html">{esc(x)}</a>' for x, c in cs) + f"<small>{esc(w)}</small></div></div>" for n, d, w, cs in layers)
     hero = f"""<h1>ダイアグの文書は役割で分かれている。まず、地図を見る</h1>
 <p>車の診断通信（ダイアグ）は、テスターとECUの会話です。どの文書が会話のどこを決めているかを、日本語で案内します。中心は、オレンジの1冊です。</p>
 <div class="arch">{arch}</div>"""
@@ -191,6 +218,7 @@ def build_index():
 <li><b><a href="common.html">共通ルール</a></b><span>メッセージの形、否定応答、時間、宛て先、DTCの状態。どのサービスにも効く。</span></li>
 <li><b><a href="hajimete.html">はじめての診断</a></b><span>2章、4章、5章を読む。日本語で全体がつかめる。</span></li>
 <li><b><a href="services.html">サービス事典</a>の★印</b><span>よく使う{sum(1 for s in SERVICES.values() if s.get("star"))}個から。残りは必要になってからでよい。</span></li>
+<li><b><a href="cdd.html">CDDの読み解き方</a></b><span>自分のECUが何に対応しているかは、規格ではなくCDDに書いてある。</span></li>
 <li><b><a href="iso14229-1.html">ISO 14229-1の案内</a></b><span>7章と8章を先に読み、あとは使うサービスの節だけ引く。</span></li>
 </ol>
 </section>
@@ -199,18 +227,21 @@ def build_index():
 <ul class="cards">
 <li><a href="common.html#nrc"><b>7Fが返ってきた</b><span>NRC一覧から、まず疑うことを探す</span></a></li>
 <li><a href="where.html"><b>どこに書いてあるか分からない</b><span>知りたいことから、文書と章を逆引き</span></a></li>
+<li><a href="cdd.html"><b>CDDを渡された</b><span>どこから見て、どう読むか</span></a></li>
+<li><a href="vector.html"><b>どのツールを使うか迷う</b><span>やりたいことから、ベクターと他社の製品を選ぶ</span></a></li>
 <li><a href="docs.html"><b>文書の種類を知りたい</b><span>無料か有料か、何の本かの一覧</span></a></li>
 </ul></section>
 
 <section><h2>これから追加するページ</h2>
-<ul class="plain"><li>CDDの読み解き方と、ベクター製品の地図（第2弾）</li><li>リプロの手順と、診断のセキュリティ（第3弾）</li></ul>
+<ul class="plain"><li>リプロの手順と、診断のセキュリティ（第3弾）</li></ul>
 <p>それまでは、<a href="where.html#リプロ">リプロ</a>と<a href="where.html#セキュリティ">セキュリティ</a>の逆引きを使ってください。</p></section>
 
 <section><h2>このサイトの情報の確かさ</h2>
 <p>文の後ろの印は、その章や節で確認できることを示します。</p>
 <table><thead><tr><th>印</th><th>何を確認したか</th></tr></thead>
 <tr><td><span class="ref ref-ar">Dcm</span> <span class="ref ref-ar">Dem</span></td><td>AUTOSAR R26-11の原文を読んで書いた。押すと公式PDFの該当ページが開く。</td></tr>
-<tr><td><span class="ref ref-vj">はじめて</span></td><td>ベクター「はじめての診断」を読んで書いた。</td></tr>
+<tr><td><span class="ref ref-vj">はじめて</span> <span class="ref ref-vj">CANdela</span> <span class="ref ref-vj">Indigo</span></td><td>ベクター・ジャパンの資料を読んで書いた。</td></tr>
+<tr><td><span class="ref ref-web">公式</span></td><td>製品の公開情報を検索して、役割だけを確かめた。</td></tr>
 <tr><td><span class="ref ref-iso">ISO</span></td><td>ISO 14229-1の<strong>公開されている目次で場所だけ</strong>確認した。本文は未確認。</td></tr>
 <tr><td>印なし</td><td>UDSの一般的な知識。メッセージ例とNRCの一覧も、特に印がなければこれにあたる。</td></tr></table></section>
 """
@@ -365,22 +396,105 @@ def build_iso():
     page("iso14229-1", "ISO 14229-1 の案内", hero, b + "</section>", active="docs")
 
 
+def chapters(chs, prefix, where):
+    """章ごとの案内。prefix+ページ番号 がリンク先になる。"""
+    out, seen = "", set()
+
+    def anchor(p):
+        if p in seen:
+            return ""
+        seen.add(p)
+        return f' id="{prefix}{p}"'
+    for n, p, m, t, d, items in chs:
+        a = anchor(p)
+        rows = "".join(f'<tr{anchor(ip)}><th scope="row">{esc(it)}</th><td>{fmt(dd, "", where)} {fmt(link, "", where + "/" + it)}</td><td class="pg">p.{ip}</td></tr>' for ip, it, dd, link in items)
+        out += f'<div class="ch"{a}><h3><span class="num">{n}</span> {esc(t)} {mark(m)}</h3><p class="pg">p.{p}〜</p>{"<p>" + esc(d) + "</p>" if d else ""}{"<table class=sub>" + rows + "</table>" if rows else ""}</div>'
+    return out
+
+
+def table(heads, rows, where, cls=""):
+    """1列目を見出しにした表。各セルで参照が使える。"""
+    h = "".join(f"<th>{x}</th>" for x in heads)
+    body = "".join("<tr>" + "".join(f'<th scope="row">{fmt(c, "", where)}</th>' if i == 0 else f'<td data-l="{heads[i]}">{fmt(c, "", where)}</td>' for i, c in enumerate(r)) + "</tr>" for r in rows)
+    return f'<table class="stack {cls}"><thead><tr>{h}</tr></thead>{body}</table>'
+
+
+def build_cdd():
+    w = "cdd"
+    F = lambda t: fmt(t, "", w)
+    steps = "".join(f"<li><b>{esc(a)}</b><span>{esc(d)} {F(r_)}</span></li>" for a, d, r_ in V.CDD_STEPS)
+    hero = """<h1>CDDの読み解き方</h1><p>CDDは、ECU 1台の診断仕様を書いたファイルです。規格のUDSが「言葉の文法」なら、CDDは「このECUに何を聞けるか」の一覧にあたります。</p>"""
+    body = f"""<div class="notice"><b>2つのCDDに注意</b><p>AUTOSARにも「CDD」という言葉がありますが、別物です。AUTOSARのCDDはComplex Driver（標準の層に収まらないドライバー）のこと。このページで扱うのは、ベクターのCANdelaStudioで作る診断仕様のファイル（拡張子 .cdd）です。</p></div>
+<p class="jump"><a href="#order">読む順番</a><a href="#nest">入れ子の形</a><a href="#data">1つのデータの読み方</a><a href="#state">状態の表</a><a href="#lookup">どこを見るか</a><a href="#types">データタイプ</a><a href="#words">主な言葉</a><a href="#formats">形式の違い</a><a href="#traps">つまずきやすい点</a></p>
+<section id="order"><h2>読む順番</h2>
+<p>CANdelaStudioで開くと、左にツリーが出ます。上から順ではなく、次の順に見ると早くつかめます。 {F("[[cs:10]]")}</p><ol class="steps">{steps}</ol></section>
+
+<section id="nest"><h2>入れ子の形をつかむ</h2>
+<p>CDDの中身は、5段の入れ子になっています。どの項目を開いても、この形は同じです。</p>
+<ol class="nest"><li><b>バリアント</b><span>例：Base Variant（共通部分）</span><ol><li><b>クラス</b><span>例：DIDのまとまり</span><ol><li><b>インスタンス</b><span>例：DID 0x2101「車輪速」</span><ol><li><b>サービス</b><span>例：0x22で読む</span><ol><li><b>データオブジェクト</b><span>例：左前輪の速度。直し方はデータタイプが決める</span></li></ol></li></ol></li></ol></li></ol></li></ol>
+<p>クラスは用途のまとまり、インスタンスはその1つ1つです。UDSの「0x22 ＋ DID」は、CDDでは「インスタンスの中のサービス」として出てきます。 {F("[[cs:94]]")}</p></section>
+
+<section id="data"><h2>1つのデータを最後まで読む</h2>
+<p>ECUが次のように答えたとします。後ろの2バイトの意味は、規格を見ても分かりません。CDDの出番です。</p>
+<div class="talk">{msg("テスター", [("22", "サービスID", "sid"), ("21 01", "DID：車輪速", "id")])}{msg("ECU", [("62", "22＋40", "sid"), ("21 01", "復唱", "id"), ("13 88", "これは何km/h？", "data")])}</div>
+<ol class="steps"><li><b>DIDを探す</b><span>DID一覧で0x2101を開く。</span></li><li><b>並びを見る</b><span>テレグラムテーブルに「左前輪の速度、2バイト」とある。 {F("[[cs:13]]")}</span></li><li><b>データタイプを見る</b><span>「線形、符号なし、×1／100、単位km/h」とある。 {F("[[cs:69]]")}</span></li><li><b>計算する</b><span>0x1388は5000。5000 ÷ 100 ＝ <b>50.00 km/h</b></span></li></ol>
+<p>バイトの順番と、符号のあり・なしも、同じ画面で決まります。値がおかしいときは、まずこの2つを確かめます。</p><p class="hint">DIDと値は、説明用に作った例です。</p></section>
+
+<section id="state"><h2>状態の表の読み方</h2>
+<p>「どのセッションやロックで使えるか」は、ツリーの「ステータス → 依存関係」に、1枚の表で出ます。NRC 0x7Fや0x33が返ってきたら、まずここを見ます。 {F("[[cs:42]]")}</p>
+<div class="scroll"><table class="grid"><thead><tr><th>サービス</th><th>Default</th><th>Programming</th><th>Extended</th></tr></thead>
+<tr><th scope="row">車輪速の読み出し</th><td>yes</td><td class="no">no</td><td>yes</td></tr>
+<tr><th scope="row">調整値の書き込み</th><td class="no">no</td><td class="no">no</td><td>yes</td></tr>
+<tr><th scope="row">Extendedへ切り替え</th><td class="go">Extended</td><td class="no">no</td><td class="go">Extended</td></tr></table></div>
+<ul><li><b>yes</b>：その状態で使える。</li><li><b>no</b>：使えない。どのNRCで断るかは、ステートグループで決めてある。 {F("[[cs:40]]")}</li><li><b>状態の名前</b>：使えて、しかも実行するとその状態に移る。</li></ul>
+<p>表はグループごとに分かれています。セッションの表で「yes」でも、ロック（SecurityAccess）の表で「no」なら使えません。<b>両方を見る</b>のがコツです。</p><p class="hint">表の中身は、説明用に作った例です。</p></section>
+
+<section id="lookup"><h2>どこを見るか</h2>{table(("知りたいこと", "CDDの場所", "資料"), V.CDD_WHERE, w, "wide1")}</section>
+<section id="types"><h2>データタイプの種類</h2><p>生の値を、人が読める値に直す方法です。 {F("[[cs:65]]")}</p>{table(("種類", "直し方", "使いみちの例", "資料"), V.CDD_TYPES, w)}<p>「無効値」を決めておくと、その値は換算せず、「センサー異常」などの言葉で表示できます。 {F("[[cs:81]]")}</p></section>
+<section id="words"><h2>主な言葉</h2>{table(("CDDの言葉", "意味", "UDSでは", "資料"), V.CDD_WORDS, w)}</section>
+<section id="formats"><h2>形式の違い</h2>{table(("形式", "だれの形式か", "使う場面", "資料"), V.CDD_FORMATS, w)}
+<p>1つのCDDから、テスター用（CDDやODX）とECU用（DEXT）の両方を作れます。元が同じなので、テスターとECUの食い違いを減らせます。</p></section>
+<section id="traps"><h2>つまずきやすい点</h2>{ul(V.CDD_TRAPS, "", w)}</section>
+<section><h2>次に読むもの</h2><ul><li><a href="candela.html">CANdelaStudio 資料の案内</a>：実際に編集する人向け</li><li><a href="vector.html">製品の地図</a>：CDDを使う道具の全体像</li></ul></section>"""
+    page("cdd", "CDDの読み解き方", hero, body, desc="ベクターのCDDファイルのどこに何が書いてあるか")
+
+
+def build_vector():
+    w = "vector"
+    arch = ""
+    for i, (n, d, vs, os_) in enumerate(V.PRODUCTS, 1):
+        arch += f'<div class="layer"><h3>{i}　{esc(n)}<small>{esc(d)}</small></h3><div class="cell">' + "".join(f'<a class="chip" href="#s{i}">{esc(v[0])}</a>' for v in vs) + "</div></div>"
+    hero = f"""<h1>製品は、作業の段階で並べると分かる</h1><p>ベクターの診断製品を、仕事の流れの順に並べました。多くの製品がCDDを受け渡しの軸にしています。</p><div class="arch">{arch}</div>"""
+    body = f'<section id="pick"><h2>目的から選ぶ</h2>{table(("やりたいこと", "使うもの", "補足"), V.PRODUCT_PICK, w, "wide1")}</section>'
+    for i, (n, d, vs, os_) in enumerate(V.PRODUCTS, 1):
+        li = lambda xs: "<ul class='plist'>" + "".join(f"<li><b>{esc(a)}</b><p>{esc(t)} {fmt(r_, '', w)}</p></li>" for a, t, r_ in xs) + "</ul>"
+        body += f'<section id="s{i}"><h2>{i}　{esc(n)}</h2><p>{esc(d)}。</p><div class="two"><div><h3>ベクター</h3>{li(vs)}</div><div><h3>他社なら</h3>{li(os_)}</div></div></section>'
+    body += f"""<section><h2>CDDがつなぐもの</h2><ol class="steps"><li><b>CANdelaStudioでCDDを作る</b><span>自動車メーカーのひな形（CDDT）から始める。 {fmt("[[cs:15]]", "", w)}</span></li><li><b>DEXTに書き出し、ECUに組み込む</b><span>DaVinci ConfiguratorがDcmとDemの設定に使う。 {fmt("[[cs:49]] [[web:dext]]", "", w)}</span></li><li><b>同じCDDをテスターに読ませる</b><span>Indigo、CANoe、CANoe.DiVaが使う。 {fmt("[[ig:14]] [[web:canoe]] [[web:diva]]", "", w)}</span></li></ol>
+<p>他社の製品と組み合わせるときは、CDDではなくODXで渡すのが基本です。</p></section>
+<section><h2>工場や整備の現場では</h2><p>ここに並べたのは開発で使う道具です。工場や整備工場には、別の製品があります。たとえばSoftingのTDXや、DSAのPRODISシリーズです。 {fmt("[[web:softing]] [[web:dsa]]", "", w)}</p></section>
+<div class="notice"><b>情報の確かさ</b><p>CANdelaStudioとIndigoは手引きを読んで書きました。それ以外の製品は、2026年12月に各社の公開情報を検索して、役割だけを確かめたものです。機能や対応する版は変わるので、選ぶ前に公式サイトで確認してください。「他社なら」は役割が近い製品で、同じことができるという意味ではありません。</p></div>"""
+    page("vector", "製品の地図", hero, body, desc="ベクターの診断製品と他社の近い製品")
+
+
+def build_books():
+    for key, title, books, lead, url in (
+        ("candela", "CANdelaStudio 設定のヒント", V.CANDELA, "CDDを作る道具、CANdelaStudioの手引き。CDDを読むだけなら、初級編の2章と4.1.9節だけでよい。", V.WEB["cs"][1]),
+        ("indigo", "Indigo 設定のヒント", V.INDIGO, "診断テスターIndigoの手引き。ECUに要求を送って、応答や故障を見る人のためのもの。", "https://www.vector.com/int/en/products/application-areas/diagnostics/"),
+    ):
+        hero = f'<p class="crumb"><a href="docs.html">文書案内</a></p><h1>「{esc(title)}」の案内</h1><p>{esc(lead)}</p><p><a class="btn" href="{url}" target="_blank" rel="noopener">製品の公式ページ</a></p>'
+        b = '<div class="notice">ベクター・ジャパンがユーザー向けに配っている資料です。入手には、ログインや担当営業への確認が必要です。この案内は、ページ番号と独自の要約だけを載せています。本文と図は転載していません。</div>' + MARKS_LEGEND.replace('class="legend"', 'class="legend" style="margin-top:20px"')
+        for k, vol, ver, one, chs in books:
+            b += f'<section id="{k}"><h2>{esc(vol)}</h2><p>{esc(one)}</p><p class="hint">{esc(ver)}</p>{chapters(chs, k + "-", key)}</section>'
+        page(key, f"「{title}」の案内", hero, b, active="docs")
+
+
 def build_vj():
     hero = '<p class="crumb"><a href="docs.html">文書案内</a></p><h1>「はじめての診断」の案内</h1><p>ベクター・ジャパンの入門書。40ページで、考え方からメッセージの実例までを日本語で説明している。最初の1冊に向く。</p><p><a class="btn" href="https://www.vector.com/jp/ja/know-how/vj-beginners/diag-jp/" target="_blank" rel="noopener">公式ページで入手する</a></p>'
     b = f"""<div class="notice">この案内は、ページ番号と独自の要約だけを載せています。本文と図は転載していません。</div>
 <section><h2>この資料で分かること、分からないこと</h2>
-<table><tr><th scope="row">分かる</th><td>要求と応答の仕組み、宛て先、時間、DTC、主なサービスの実例</td></tr><tr><th scope="row">概要だけ</th><td>リプロ、DoIP、セキュリティ</td></tr><tr><th scope="row">出てこない</th><td>0x29（証明書による認証）、CDDの読み方</td></tr></table></section>
+<table><tr><th scope="row">分かる</th><td>要求と応答の仕組み、宛て先、時間、DTC、主なサービスの実例</td></tr><tr><th scope="row">概要だけ</th><td>リプロ、DoIP、セキュリティ</td></tr><tr><th scope="row">出てこない</th><td>0x29（証明書による認証）、<a href="cdd.html">CDDの読み方</a></td></tr></table></section>
 <section><h2>章ごとの案内</h2>{MARKS_LEGEND}"""
-    seen = set()
-    for n, p, m, t, d, items in VJ_CH:
-        rows = ""
-        a = "" if p in seen else f' id="p{p}"'
-        seen.add(p)
-        for ip, it, dd, link in items:
-            i_ = "" if ip in seen else f' id="p{ip}"'
-            seen.add(ip)
-            rows += f'<tr{i_}><th scope="row">{esc(it)}</th><td>{esc(dd)} {fmt(link, "", "vj/" + it)}</td><td class="pg">p.{ip}</td></tr>'
-        b += f'<div class="ch"{a}><h3><span class="num">{n}</span> {esc(t)} {mark(m)}</h3><p class="pg">p.{p}〜</p><p>{esc(d)}</p>{"<table class=sub>" + rows + "</table>" if rows else ""}</div>'
+    b += chapters(VJ_CH, "p", "vj")
     page("hajimete", "「はじめての診断」の案内", hero, b + "</section>", active="docs")
 
 
@@ -411,7 +525,7 @@ def check_links(search):
 
 
 if __name__ == "__main__":
-    for f in (build_index, build_where, build_docs, build_common, build_services, build_iso, build_vj):
+    for f in (build_index, build_where, build_docs, build_common, build_services, build_iso, build_vj, build_cdd, build_vector, build_books):
         f()
     n = check_links(build_search())
     if errors:

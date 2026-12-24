@@ -2,7 +2,7 @@
 
 車の診断通信（UDS中心）の規格書と入門資料を、日本語で案内する静的サイトです。
 
-- `content/` 原稿（`services.py` サービス事典、`pages.py` その他、`refs.json` 節番号とページの対応）
+- `content/` 原稿（`services.py` サービス事典、`pages.py` その他、`vector.py` CDDとベクター製品、`refs.json` 節番号とページの対応）
 - `tools/build.py` 原稿から `docs/` のHTMLを作る
 - `docs/` 公開するファイル。HTMLは直接編集しない
 
