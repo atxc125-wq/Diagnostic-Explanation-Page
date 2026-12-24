@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ダイアグの歩き方</title>
+<meta name="description" content="UDSを中心とした車載診断通信の日本語ガイド">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="header-logo" href="index.html">ダイアグの歩き方</a><nav aria-label="メイン"><a href="index.html" aria-current=page>全体像</a><a href="where.html">逆引き</a><a href="docs.html">文書案内</a><a href="common.html">共通ルール</a><a href="services.html">サービス事典</a></nav></div></header>
+<main>
+
+<div class="hero"><h1>ダイアグの歩き方</h1>
+<p class="lead">車の診断通信（ダイアグ）を、規格書と入門資料から読み解くための地図です。何がどの文書の、どの章に書いてあるかを日本語で案内します。</p></div>
+
+<section><h2>ダイアグは、質問と返事</h2>
+<p>テスターがECUに要求を送り、ECUが応答を返す。基本はこれだけです。たとえば車台番号を聞くと、こうなります。</p>
+<div class="talk"><div class="msg req"><span class="who">テスター</span><ol class="bytes"><li class="b b-sid"><code>22</code><span>サービスID</span></li><li class="b b-id"><code>F1 90</code><span>DID：車台番号</span></li></ol></div><div class="msg res"><span class="who">ECU</span><ol class="bytes"><li class="b b-sid"><code>62</code><span>22＋40</span></li><li class="b b-id"><code>F1 90</code><span>復唱</span></li><li class="b b-data"><code>4A 54 …</code><span>車台番号（ASCII）</span></li></ol></div></div>
+<p>この言葉づかいを決めた規格が<strong>UDS（ISO 14229-1）</strong>です。できない要求には、理由の番号を付けて断ります。</p>
+<div class="talk"><div class="msg res"><span class="who">ECU</span><ol class="bytes"><li class="b b-sid"><code>7F</code><span>できません</span></li><li class="b b-id"><code>22</code><span>この要求は</span></li><li class="b b-nrc"><code>33</code><span>ロック中だから</span></li></ol></div></div>
+</section>
+
+<section><h2>登場人物と、書いてある文書</h2>
+<p>文書が多いのは、役割ごとに分かれているからです。</p>
+<ol class="stack"><li class="ly ly-t"><b>テスター</b><span>要求を送る側。パソコンや整備用の機械。</span><em>どんな要求を送れるか → CDD／ODX</em></li><li class="ly ly-n"><b>運び方</b><span>CANやEthernet。長いメッセージは分割する。</span><em>CAN → ISO 15765-2　Ethernet → ISO 13400-2</em></li><li class="ly ly-u"><b>言葉</b><span>要求と応答の形。UDSはここの決まり。</span><em>ISO 14229-1（中心）　待ち時間 → 14229-2</em></li><li class="ly ly-e"><b>ECUの受付</b><span>要求を確認し、実行して、応答する。</span><em>AUTOSAR Dcm</em></li><li class="ly ly-e"><b>ECUの記録係</b><span>故障を判定し、DTCとして残す。</span><em>AUTOSAR Dem</em></li></ol>
+</section>
+
+<section><h2>読む順番</h2>
+<ol class="steps">
+<li><b><a href="common.html">共通ルール</a></b><span>メッセージの形、否定応答、時間、宛て先、DTCの状態。どのサービスにも効く。</span></li>
+<li><b><a href="hajimete.html">はじめての診断</a></b><span>2章、4章、5章を読む。日本語で全体がつかめる。</span></li>
+<li><b><a href="services.html">サービス事典</a>の★印</b><span>よく使う16個から。残りは必要になってからでよい。</span></li>
+<li><b><a href="iso14229-1.html">ISO 14229-1の案内</a></b><span>7章と8章を先に読み、あとは使うサービスの節だけ引く。</span></li>
+</ol>
+</section>
+
+<section><h2>困ったとき</h2>
+<ul class="cards">
+<li><a href="common.html#nrc"><b>7Fが返ってきた</b><span>NRC一覧から、まず疑うことを探す</span></a></li>
+<li><a href="where.html"><b>どこに書いてあるか分からない</b><span>知りたいことから、文書と章を逆引き</span></a></li>
+<li><a href="docs.html"><b>文書の種類を知りたい</b><span>無料か有料か、何の本かの一覧</span></a></li>
+</ul></section>
+
+<section><h2>これから追加するページ</h2>
+<ul class="plain"><li>CDDの読み解き方と、ベクター製品の地図（第2弾）</li><li>リプロの手順と、診断のセキュリティ（第3弾）</li></ul>
+<p>それまでは、<a href="where.html#リプロ">リプロ</a>と<a href="where.html#セキュリティ">セキュリティ</a>の逆引きを使ってください。</p></section>
+
+<section><h2>このサイトの情報の確かさ</h2>
+<p>文の後ろの印は、その章や節で確認できることを示します。</p>
+<table><thead><tr><th>印</th><th>何を確認したか</th></tr></thead>
+<tr><td><span class="ref ref-ar">Dcm</span> <span class="ref ref-ar">Dem</span></td><td>AUTOSAR R26-11の原文を読んで書いた。押すと公式PDFの該当ページが開く。</td></tr>
+<tr><td><span class="ref ref-vj">はじめて</span></td><td>ベクター「はじめての診断」を読んで書いた。</td></tr>
+<tr><td><span class="ref ref-iso">ISO</span></td><td>ISO 14229-1の<strong>公開されている目次で場所だけ</strong>確認した。本文は未確認。</td></tr>
+<tr><td>印なし</td><td>UDSの一般的な知識。メッセージ例とNRCの一覧も、特に印がなければこれにあたる。</td></tr></table></section>
+
+</main>
+<footer class="site-footer"><p><strong>非公式の解説です。</strong>ISO、AUTOSAR、ASAM、ベクターの承認や後援は受けていません。規格や資料の本文は載せていません。設計や適合の判断には、必ず原文と自動車メーカーの仕様書を使ってください。</p><p>更新：2026-12-24</p></footer>
+<script src="js/main.js" defer></script>
+</body>
+</html>

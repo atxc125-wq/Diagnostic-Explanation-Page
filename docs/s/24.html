@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0x24 データの換算方法を読む – ダイアグの歩き方</title>
+<meta name="description" content="DIDの値の型や換算方法を、ECU自身に教えてもらう。">
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="header-logo" href="../index.html">ダイアグの歩き方</a><nav aria-label="メイン"><a href="../index.html">全体像</a><a href="../where.html">逆引き</a><a href="../docs.html">文書案内</a><a href="../common.html">共通ルール</a><a href="../services.html" aria-current=page>サービス事典</a></nav></div></header>
+<main>
+<p class="crumb"><a href="../services.html">サービス事典</a>／データの読み書き</p><h1 class="svtitle"><code>0x24</code> データの換算方法を読む<small lang="en">ReadScalingDataByIdentifier</small></h1><p class="lead">DIDの値の型や換算方法を、ECU自身に教えてもらう。</p><p>仕様書がなくても値を読み解けるようにするため。実際に使われることは少ない。</p><section><h2>やり取りの例</h2><div class="talk"><div class="msg req"><span class="who">テスター</span><ol class="bytes"><li class="b b-sid"><code>24</code><span>サービスID</span></li><li class="b b-id"><code>01 05</code><span>DID</span></li></ol></div><div class="msg res"><span class="who">ECU</span><ol class="bytes"><li class="b b-sid"><code>64</code><span>24＋40</span></li><li class="b b-id"><code>01 05</code><span>復唱</span></li><li class="b b-data"><code>01</code><span>符号なし1バイト</span></li></ol></div></div><p class="hint">値は説明用の例です。</p></section><section><h2>断られるときの理由</h2><ul class="chips"><li><a href="../common.html#nrc13"><code>0x13</code> 長さか形式が違う</a></li><li><a href="../common.html#nrc22"><code>0x22</code> 今は条件が合わない</a></li><li><a href="../common.html#nrc31"><code>0x31</code> 値が範囲外</a></li><li><a href="../common.html#nrc33"><code>0x33</code> ロックが外れていない</a></li></ul><p>通常セッションでは、一般に<b>使える</b>。 <a class="ref ref-iso" href="../iso14229-1.html#c9.2" title="ISO 14229-1:2026 p.32／2020年版は10.2.1">ISO 9.2.1</a></p></section><section><h2>つまずきやすい点</h2><ul><li>換算方法はCDDやODXに書くのが今の主流。</li></ul></section><section><h2>ECU側ではどう動くか</h2><ul><li>DIDのデータごとに、換算情報を返す関数を呼ぶ。<a class="ref ref-ar" href="https://www.autosar.org/fileadmin/standards/R26-11/CP/AUTOSAR_CP_SWS_DiagnosticCommunicationManager.pdf#page=135" target="_blank" rel="noopener" title="AUTOSAR R26-11 原文PDFのp.135を開く">Dcm 7.4.2.7</a></li></ul></section><section><h2>規格のどこにあるか</h2><table><tr><th scope="row">ISO 14229-1:2026</th><td><a href="../iso14229-1.html#c10.4">10.4</a></td><td>p.153</td></tr><tr><th scope="row">ISO 14229-1:2020</th><td>11.4</td><td>p.166</td></tr><tr><th scope="row">AUTOSAR Dcm R26-11</th><td><a class="ref ref-ar" href="https://www.autosar.org/fileadmin/standards/R26-11/CP/AUTOSAR_CP_SWS_DiagnosticCommunicationManager.pdf#page=135" target="_blank" rel="noopener" title="AUTOSAR R26-11 原文PDFのp.135を開く">Dcm 7.4.2.7</a></td><td>p.135</td></tr></table></section><nav class="pager" aria-label="前後のサービス"><a href="23.html">← 0x23 アドレスを指定して読む</a><a href="2A.html">0x2A 定期的に送ってもらう →</a></nav>
+</main>
+<footer class="site-footer"><p><strong>非公式の解説です。</strong>ISO、AUTOSAR、ASAM、ベクターの承認や後援は受けていません。規格や資料の本文は載せていません。設計や適合の判断には、必ず原文と自動車メーカーの仕様書を使ってください。</p><p>更新：2026-12-24</p></footer>
+<script src="../js/main.js" defer></script>
+</body>
+</html>

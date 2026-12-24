@@ -1,0 +1,12 @@
+# 規格書・メーカー資料は絶対に入れない（公開リポジトリのため）
+*.pdf
+*.PDF
+*.docx
+*.xlsx
+*.cdd
+*.cddt
+*.odx*
+*.pdx
+*.arxml
+/sources/
+__pycache__/
