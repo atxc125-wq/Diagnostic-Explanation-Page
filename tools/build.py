@@ -100,23 +100,42 @@ def msg(who, parts, note=""):
     return f'<div class="msg {cls}"><span class="who">{who}</span><ol class="bytes">{cells}</ol></div>'
 
 
-def page(name, title, body, base="", active=None, desc=""):
+FONT = "https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap"
+
+
+def page(name, title, hero, body, base="", active=None, desc="", bands=False):
+    """hero は青い帯の中、body はその下。bands=True なら section ごとに背景を交互に変える。"""
     nav = "".join(f'<a href="{base}{k}.html"{" aria-current=page" if k == (active or name) else ""}>{v}</a>' for k, v in NAV)
+    if bands:
+        n = iter(range(99))
+        body = re.sub(r"<section>(.*?)</section>", lambda m: f'<section class="band{" zone" if next(n) % 2 else ""}"><div class="wrap">{m[1]}</div></section>', body, flags=re.S)
+    else:
+        body = f'<div class="wrap page">{body}</div>'
     out = f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)}{"" if title == SITE else " – " + SITE}</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(title)}{"" if title == SITE else " | " + SITE}</title>
 <meta name="description" content="{esc(desc or title)}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{esc(FONT)}">
 <link rel="stylesheet" href="{base}css/main.css">
 </head>
-<body>
-<header class="site-header"><div class="header-inner"><a class="header-logo" href="{base}index.html">{SITE}</a><nav aria-label="メイン">{nav}</nav></div></header>
-<main>
+<body data-base="{base}">
+<a class="skip" href="#main">本文へ移動</a>
+<header>
+<div class="bar"><a class="brand" href="{base}index.html">{SITE}</a>
+<form id="sform" role="search"><label class="vh" for="q">検索</label><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="サービス番号・NRC・知りたいこと"><div id="hits" hidden></div></form></div>
+<nav id="nav" aria-label="ページ">{nav}</nav>
+</header>
+<main id="main" tabindex="-1">
+<div class="hero"><div class="wrap">{hero}</div></div>
 {body}
 </main>
-<footer class="site-footer"><p><strong>非公式の解説です。</strong>ISO、AUTOSAR、ASAM、ベクターの承認や後援は受けていません。規格や資料の本文は載せていません。設計や適合の判断には、必ず原文と自動車メーカーの仕様書を使ってください。</p><p>更新：{UPDATED}</p></footer>
+<footer><div class="wrap"><p>非公式の解説です。ISO、AUTOSAR、ASAM、ベクターの承認や後援は受けていません。日本語の説明は要約で、規格や資料の本文は載せていません。設計や適合の判断には、必ず原文と自動車メーカーの仕様書を使ってください。</p><p>更新：{UPDATED}</p></div></footer>
+<script src="{base}js/search-data.js" defer></script>
 <script src="{base}js/main.js" defer></script>
 </body>
 </html>
@@ -124,6 +143,19 @@ def page(name, title, body, base="", active=None, desc=""):
     p = DOCS / f"{name}.html"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(out)
+
+
+def build_search():
+    """ヘッダーの検索で使う一覧。[題, 補足, リンク先]"""
+    rows = [[f"0x{k} {s['ja']}", s["name"] + "　" + s["one"], f"s/{k}.html"] for k, s in SERVICES.items()]
+    rows += [[f"NRC 0x{k} {j}", e, f"common.html#nrc{k}"] for k, (e, j, t) in NRCS.items()]
+    rows += [[w[1], "逆引き・" + w[0] + ("　" + w[3] if w[3] else ""), f"where.html#w{i}"] for i, w in enumerate(WHERE)]
+    rows += [[f"DTCの状態 ビット{b}：{j}", e, "common.html#dtc"] for b, e, j, n in DTC_BITS]
+    rows += [[d[0], d[1], d[3] or "docs.html"] for g in DOC_GROUPS for d in g[1]]
+    rows += [[f"ISO 14229-1 {iso_label(c[0])}" + ("" if c[0][0].isalpha() else "章") + f" {re.sub('^附属書. ', '', c[2])}", c[3], f"iso14229-1.html#c{c[0]}"] for c in ISO_CH]
+    clean = [[re.sub(r"\[\[[^\]]*\]\]", "", x) for x in r] for r in rows]
+    (DOCS / "js/search-data.js").write_text("window.SEARCH = " + json.dumps(clean, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    return [r[2] for r in rows]
 
 
 def mark(m):
@@ -135,27 +167,23 @@ MARKS_LEGEND = f'<p class="legend">{mark("R")} 最初に読む　{mark("H")} 必
 
 def build_index():
     layers = [
-        ("テスター", "要求を送る側。パソコンや整備用の機械。", "どんな要求を送れるか → CDD／ODX", "t"),
-        ("運び方", "CANやEthernet。長いメッセージは分割する。", "CAN → ISO 15765-2　Ethernet → ISO 13400-2", "n"),
-        ("言葉", "要求と応答の形。UDSはここの決まり。", "ISO 14229-1（中心）　待ち時間 → 14229-2", "u"),
-        ("ECUの受付", "要求を確認し、実行して、応答する。", "AUTOSAR Dcm", "e"),
-        ("ECUの記録係", "故障を判定し、DTCとして残す。", "AUTOSAR Dem", "e"),
+        ("テスター", "要求を送る側", "どんな要求を送れるかを書いたデータ。", [("CDD", ""), ("ODX", "")]),
+        ("言葉", "要求と応答の形", "UDSの決まり。応答の待ち時間だけは14229-2に分かれている。", [("ISO 14229-1", "hit"), ("ISO 14229-2", "")]),
+        ("運び方", "通信路ごとの送り方", "CANでは長いメッセージを分割する。Ethernetで使う方法はDoIPという。", [("ISO 15765-2（CAN）", ""), ("ISO 13400-2（DoIP）", "")]),
+        ("ECUの受付", "確認し、実行し、応答する", "要求を受けられる状態かを順に調べ、だめなら理由の番号を返す。", [("AUTOSAR Dcm", "")]),
+        ("ECUの記録係", "故障を残す", "検査の結果から故障を判定し、DTCとして記録する。", [("AUTOSAR Dem", "")]),
+        ("守り", "だれに許すか", "法規と、開発の進め方の規格。", [("UN R155", ""), ("UN R156", ""), ("ISO/SAE 21434", ""), ("ISO 24089", "")]),
     ]
-    stack = "".join(f'<li class="ly ly-{c}"><b>{esc(n)}</b><span>{esc(d)}</span><em>{esc(w)}</em></li>' for n, d, w, c in layers)
+    arch = "".join(f'<div class="layer"><h3>{esc(n)}<small>{esc(d)}</small></h3><div class="cell">' + "".join(f'<a class="chip {c}" href="{"iso14229-1" if c else "docs"}.html">{esc(x)}</a>' for x, c in cs) + f"<small>{esc(w)}</small></div></div>" for n, d, w, cs in layers)
+    hero = f"""<h1>ダイアグの文書は役割で分かれている。まず、地図を見る</h1>
+<p>車の診断通信（ダイアグ）は、テスターとECUの会話です。どの文書が会話のどこを決めているかを、日本語で案内します。中心は、オレンジの1冊です。</p>
+<div class="arch">{arch}</div>"""
     body = f"""
-<div class="hero"><h1>{SITE}</h1>
-<p class="lead">車の診断通信（ダイアグ）を、規格書と入門資料から読み解くための地図です。何がどの文書の、どの章に書いてあるかを日本語で案内します。</p></div>
-
 <section><h2>ダイアグは、質問と返事</h2>
 <p>テスターがECUに要求を送り、ECUが応答を返す。基本はこれだけです。たとえば車台番号を聞くと、こうなります。</p>
 <div class="talk">{msg("テスター", SERVICES["22"]["req"])}{msg("ECU", SERVICES["22"]["res"])}</div>
 <p>この言葉づかいを決めた規格が<strong>UDS（ISO 14229-1）</strong>です。できない要求には、理由の番号を付けて断ります。</p>
 <div class="talk">{msg("ECU", [("7F", "できません", "sid"), ("22", "この要求は", "id"), ("33", "ロック中だから", "nrc")])}</div>
-</section>
-
-<section><h2>登場人物と、書いてある文書</h2>
-<p>文書が多いのは、役割ごとに分かれているからです。</p>
-<ol class="stack">{stack}</ol>
 </section>
 
 <section><h2>読む順番</h2>
@@ -186,21 +214,23 @@ def build_index():
 <tr><td><span class="ref ref-iso">ISO</span></td><td>ISO 14229-1の<strong>公開されている目次で場所だけ</strong>確認した。本文は未確認。</td></tr>
 <tr><td>印なし</td><td>UDSの一般的な知識。メッセージ例とNRCの一覧も、特に印がなければこれにあたる。</td></tr></table></section>
 """
-    page("index", SITE, body, desc="UDSを中心とした車載診断通信の日本語ガイド")
+    page("index", SITE, hero, body, bands=True, desc="UDSを中心とした車載診断通信の日本語ガイド")
 
 
 def build_where():
     cats = list(dict.fromkeys(w[0] for w in WHERE))
-    body = '<h1>逆引き</h1><p class="lead">知りたいことから、見る場所を探します。</p><p><label class="filter">絞り込み <input type="search" data-filter=".row" placeholder="例：0x78、セッション、DTC"></label></p><p class="count" data-count aria-live="polite"></p>'
+    hero = f'<h1>知りたいことから、文書と節を引く</h1><p>よくある疑問を{len(WHERE)}件選びました。</p>'
+    body = '<p><label class="filter">絞り込み <input type="search" data-filter=".row" placeholder="例：0x78、セッション、DTC"></label></p><p class="count" data-count aria-live="polite"></p>'
     body += '<p class="jump">' + "".join(f'<a href="#{c}">{c}</a>' for c in cats) + "</p>"
     for c in cats:
-        rows = "".join(f'<tr class="row"><th scope="row">{esc(q)}</th><td>{fmt(a, "", "where/" + q)}{"<small>" + esc(n) + "</small>" if n else ""}</td></tr>' for cc, q, a, n in WHERE if cc == c)
-        body += f'<section data-group><h2 id="{c}">{c}</h2><table class="where">{rows}</table></section>'
-    page("where", "逆引き", body, desc="知りたいことから規格の章を探す")
+        rows = "".join(f'<tr class="row" id="w{i}"><th scope="row">{esc(q)}</th><td>{fmt(a, "", "where/" + q)}</td><td class="sub">{esc(n)}</td></tr>' for i, (cc, q, a, n) in enumerate(WHERE) if cc == c)
+        body += f'<section data-group><h2 id="{c}">{c}</h2><table class="where"><thead><tr><th>知りたいこと</th><th>見る場所</th><th>補足</th></tr></thead>{rows}</table></section>'
+    page("where", "逆引き", hero, body, desc="知りたいことから規格の章を探す")
 
 
 def build_docs():
-    body = '<h1>文書案内</h1><p class="lead">ダイアグに関係する文書の一覧です。青い題名には、章ごとの案内があります。</p>'
+    hero = '<h1>文書案内</h1><p>ダイアグに関係する文書の一覧です。題名がリンクになっているものには、章ごとの案内があります。</p>'
+    body = ''
     for g, ds in DOC_GROUPS:
         body += f"<section><h2>{esc(g)}</h2><ul class='doclist'>"
         for name, d, price, inner, url in ds:
@@ -209,7 +239,7 @@ def build_docs():
             body += f'<li><b>{t}</b><span class="price">{price}</span><p>{esc(d)}{u}</p></li>'
         body += "</ul></section>"
     body += '<section><h2>AUTOSAR全体を知りたいとき</h2><p>DcmやDemの章ごとの案内は、別サイトの<a href="https://atxc125-wq.github.io/AUTOSAR-Explanatory-Page/" target="_blank" rel="noopener">AUTOSAR規格の歩き方</a>にあります。</p></section>'
-    page("docs", "文書案内", body)
+    page("docs", "文書案内", hero, body)
 
 
 def build_common():
@@ -219,8 +249,8 @@ def build_common():
     order = [("メーカー独自の確認", "設定したNRC、または応答なし", None), ("サービスIDに対応しているか", "0x11", "7.3.4.1"), ("認証が必要か", "0x34", "7.3.4.3.1"), ("今のセッションで使えるか", "0x7F／0x7E", "7.3.4.3.2"), ("ロックが外れているか", "0x33", "7.3.4.3.3"), ("サプライヤー独自の確認", "設定したNRC、または応答なし", None), ("実行条件を満たすか", "設定したNRC", "7.3.4.3.4")]
     od = "".join(f"<li><b>{a}</b><span>だめなら {b} {fmt(f'[[dcm:{r}]]', '', w) if r else ''}</span></li>" for a, b, r in order)
     F = lambda t: fmt(t, "", w)
-    body = f"""<h1>UDSの共通ルール</h1><p class="lead">どのサービスにも当てはまる決まりです。先にここを読むと、サービス事典が楽になります。</p>
-<p class="jump"><a href="#message">メッセージの形</a><a href="#sprmib">応答の抑制</a><a href="#nrc">NRC一覧</a><a href="#order">確認の順番</a><a href="#timing">時間</a><a href="#session">セッション</a><a href="#address">宛て先</a><a href="#tp">分割</a><a href="#dtc">DTCの状態</a></p>
+    hero = '<h1>UDSの共通ルール</h1><p>どのサービスにも当てはまる決まりです。先にここを読むと、サービス事典が楽になります。</p>'
+    body = f"""<p class="jump"><a href="#message">メッセージの形</a><a href="#sprmib">応答の抑制</a><a href="#nrc">NRC一覧</a><a href="#order">確認の順番</a><a href="#timing">時間</a><a href="#session">セッション</a><a href="#address">宛て先</a><a href="#tp">分割</a><a href="#dtc">DTCの状態</a></p>
 
 <section id="message"><h2>メッセージの形</h2>
 <p>応答は3種類だけです。先頭の1バイトで見分けます。 {F("[[vj:17]] [[iso:7.4]] [[iso:7.6]]")}</p>
@@ -259,7 +289,7 @@ def build_common():
 
 <section id="address"><h2>宛て先の種類</h2>
 <div class="scroll"><table><thead><tr><th></th><th>物理アドレス</th><th>機能アドレス</th></tr></thead>
-<tr><th scope="row">送り先</th><td>1台のECU</td><td>複数のECUへ一斉に</td></tr><tr><th scope="row">使う場面</th><td>ほとんどの診断</td><td>0x3E、0x28、0x85、0x14など</td></tr><tr><th scope="row">応答</th><td>必ず返る</td><td>返らないことがある</td></tr></table></div>
+<tr><th scope="row">送り先</th><td>1台のECU</td><td>複数のECUへ一斉に</td></tr><tr><th scope="row">使う場面</th><td>ほとんどの診断</td><td>0x3E、0x28、0x85、0x14など</td></tr><tr><th scope="row">応答</th><td>原則として返る</td><td>返らないことがある</td></tr></table></div>
 <p>一斉に送ったとき、関係のないECUが全部断ってくると困ります。そこで、NRCが0x11、0x12、0x31、0x7E、0x7Fのときは応答しません。 {F("[[dcm:7.3.4.6.3]]")}</p></section>
 
 <section id="tp"><h2>分割して送る（CAN）</h2>
@@ -274,17 +304,18 @@ def build_common():
 <p><b>読み方の例：</b><code>0x2F</code>は2進数で<code>0010 1111</code>。ビット0、1、2、3、5が立っているので、「いまも故障していて、確定済み」です。<code>0x28</code>なら「確定した記録はあるが、いまは直っている」と読めます。</p>
 <ul><li>消去した直後は<code>0x50</code>。ビット4と6の「まだ検査していない」が立ちます。 {F("[[dem:7.7.1.3]]")}</li><li>確定までの回数は設定で決まります。 {F("[[dem:7.7.4]]")}</li></ul></section>
 """
-    page("common", "UDSの共通ルール", body)
+    page("common", "UDSの共通ルール", hero, body)
 
 
 def build_services():
-    body = '<h1>UDSサービス事典</h1><p class="lead">全26サービスです。★は最初に覚えたいもの。</p><p><label class="filter">絞り込み <input type="search" data-filter=".sv" placeholder="例：22、書く、Security"></label></p><p class="count" data-count aria-live="polite"></p>'
+    hero = '<h1>UDSサービス事典</h1><p>全26サービスです。★は最初に覚えたいもの。</p>'
+    body = '<p><label class="filter">絞り込み <input type="search" data-filter=".sv" placeholder="例：22、書く、Security"></label></p><p class="count" data-count aria-live="polite"></p>'
     seq = [k for g in GROUPS for k in g[3]]
     assert sorted(seq) == sorted(SERVICES), "GROUPSとSERVICESが一致しない"
     for gid, g, d, ks in GROUPS:
         items = "".join(f'<li class="sv"><a href="s/{k}.html"><code>0x{k}</code><span><b>{esc(SERVICES[k]["ja"])}{" <i>★</i>" if SERVICES[k].get("star") else ""}</b><small lang="en">{SERVICES[k]["name"]}</small></span></a></li>' for k in ks)
         body += f'<section data-group id="{gid}"><h2>{esc(g)}</h2><p>{esc(d)}</p><ul class="svlist">{items}</ul></section>'
-    page("services", "UDSサービス事典", body)
+    page("services", "UDSサービス事典", hero, body)
     for i, k in enumerate(seq):
         s, b, w = SERVICES[k], "../", "0x" + k
         assert int(k, 16) + 0x40 == int(s["res"][0][0], 16) if s["res"] else True, w
@@ -293,8 +324,8 @@ def build_services():
             errors.append(f"{w}: ISOの節がない {s['iso']}")
             continue
         group = next(g[1] for g in GROUPS if k in g[3])
-        h = f'<p class="crumb"><a href="../services.html">サービス事典</a>／{esc(group)}</p><h1 class="svtitle"><code>0x{k}</code> {esc(s["ja"])}{" <i title=よく使う>★</i>" if s.get("star") else ""}<small lang="en">{s["name"]}</small></h1><p class="lead">{fmt(s["one"], b, w)}</p><p>{fmt(s["why"], b, w)}</p>'
-        h += f'<section><h2>やり取りの例</h2><div class="talk">{msg("テスター", s["req"])}{msg("ECU", s["res"], s.get("res_note", ""))}'
+        hero = f'<p class="crumb"><a href="../services.html">サービス事典</a>／{esc(group)}</p><h1 class="svtitle"><code>0x{k}</code> {esc(s["ja"])}{" <i title=よく使う>★</i>" if s.get("star") else ""}<small lang="en">{s["name"]}</small></h1><p class="one">{fmt(s["one"], b, w)}</p><p>{fmt(s["why"], b, w)}</p>'
+        h = f'<section><h2>やり取りの例</h2><div class="talk">{msg("テスター", s["req"])}{msg("ECU", s["res"], s.get("res_note", ""))}'
         for cap, rq, rs in s.get("more", []):
             h += f'<p class="cap">{esc(cap)}</p>' + (msg("テスター", rq) if rq else "") + (msg("ECU", rs) if rs else "")
         h += '</div><p class="hint">値は説明用の例です。</p></section>'
@@ -312,12 +343,12 @@ def build_services():
         h += f'<section><h2>規格のどこにあるか</h2><table>{rows}</table></section>'
         prev = f'<a href="{seq[i-1]}.html">← 0x{seq[i-1]} {esc(SERVICES[seq[i-1]]["ja"])}</a>' if i else "<span></span>"
         nxt = f'<a href="{seq[i+1]}.html">0x{seq[i+1]} {esc(SERVICES[seq[i+1]]["ja"])} →</a>' if i + 1 < len(seq) else ""
-        page(f"s/{k}", f"0x{k} {s['ja']}", h + f'<nav class="pager" aria-label="前後のサービス">{prev}{nxt}</nav>', b, "services", s["one"])
+        page(f"s/{k}", f"0x{k} {s['ja']}", hero, h + f'<nav class="pager" aria-label="前後のサービス">{prev}{nxt}</nav>', b, "services", s["one"])
 
 
 def build_iso():
-    b = f"""<h1>ISO 14229-1 の案内</h1><p class="lead">UDSの中心になる規格。約430ページあるが、最初に読むのは7章と8章だけでよい。</p>
-<div class="notice">章番号とページは、公開されている2026年版（第4版）と2020年版（第3版）の目次で確認しました。本文は有料のため、説明は一般的な知識にもとづく要約です。</div>
+    hero = '<p class="crumb"><a href="docs.html">文書案内</a></p><h1>ISO 14229-1 の案内</h1><p>UDSの中心になる規格。約430ページあるが、最初に読むのは7章と8章だけでよい。</p>'
+    b = f"""<div class="notice">章番号とページは、公開されている2026年版（第4版）と2020年版（第3版）の目次で確認しました。本文は有料のため、説明は一般的な知識にもとづく要約です。</div>
 <section><h2>2020年版を使っている人へ</h2>
 <p>2020年版の6章「文書の概要」がなくなり、<b>7章以降の番号が1つずつ小さく</b>なりました。たとえば0x27は、2020年版の10.4が2026年版の9.4です。下の表には両方を載せています。</p>
 <p>2026年版の前書きが挙げる主な変更は、0x86（ResponseOnEvent）の訂正です。2022年の追補も取り込まれました。会社の仕様書が2020年版を指しているなら、2020年版を読んで問題ありません。</p></section>
@@ -331,13 +362,12 @@ def build_iso():
         os_ = f"p.{REFS['iso'][n]}" + (f"　2020年版：{iso_label(o)} p.{REFS['iso2020'][o]}" if o else "")
         rows = "".join(f'<tr id="c{x}"><th scope="row">{x}</th><td>{fmt(dd, "", "iso/" + x)}</td><td>{mark(mm)}</td><td class="pg">p.{REFS["iso"][x]}<small>{("旧" + old(x)) if old(x) else ""}</small></td></tr>' for x, mm, dd in subs)
         b += f'<div class="ch" id="c{n}"><h3>{num}{esc(t)} {mark(m)}</h3><p class="pg">{os_}</p>{"<p>" + esc(d) + "</p>" if d else ""}{"<table class=sub>" + rows + "</table>" if rows else ""}</div>'
-    page("iso14229-1", "ISO 14229-1 の案内", b + "</section>", active="docs")
+    page("iso14229-1", "ISO 14229-1 の案内", hero, b + "</section>", active="docs")
 
 
 def build_vj():
-    b = f"""<h1>「はじめての診断」の案内</h1><p class="lead">ベクター・ジャパンの入門書。40ページで、考え方からメッセージの実例までを日本語で説明している。最初の1冊に向く。</p>
-<p><a class="button" href="https://www.vector.com/jp/ja/know-how/vj-beginners/diag-jp/" target="_blank" rel="noopener">公式ページで入手する</a></p>
-<div class="notice">この案内は、ページ番号と独自の要約だけを載せています。本文と図は転載していません。</div>
+    hero = '<p class="crumb"><a href="docs.html">文書案内</a></p><h1>「はじめての診断」の案内</h1><p>ベクター・ジャパンの入門書。40ページで、考え方からメッセージの実例までを日本語で説明している。最初の1冊に向く。</p><p><a class="btn" href="https://www.vector.com/jp/ja/know-how/vj-beginners/diag-jp/" target="_blank" rel="noopener">公式ページで入手する</a></p>'
+    b = f"""<div class="notice">この案内は、ページ番号と独自の要約だけを載せています。本文と図は転載していません。</div>
 <section><h2>この資料で分かること、分からないこと</h2>
 <table><tr><th scope="row">分かる</th><td>要求と応答の仕組み、宛て先、時間、DTC、主なサービスの実例</td></tr><tr><th scope="row">概要だけ</th><td>リプロ、DoIP、セキュリティ</td></tr><tr><th scope="row">出てこない</th><td>0x29（証明書による認証）、CDDの読み方</td></tr></table></section>
 <section><h2>章ごとの案内</h2>{MARKS_LEGEND}"""
@@ -351,10 +381,10 @@ def build_vj():
             seen.add(ip)
             rows += f'<tr{i_}><th scope="row">{esc(it)}</th><td>{esc(dd)} {fmt(link, "", "vj/" + it)}</td><td class="pg">p.{ip}</td></tr>'
         b += f'<div class="ch"{a}><h3><span class="num">{n}</span> {esc(t)} {mark(m)}</h3><p class="pg">p.{p}〜</p><p>{esc(d)}</p>{"<table class=sub>" + rows + "</table>" if rows else ""}</div>'
-    page("hajimete", "「はじめての診断」の案内", b + "</section>", active="docs")
+    page("hajimete", "「はじめての診断」の案内", hero, b + "</section>", active="docs")
 
 
-def check_links():
+def check_links(search):
     pages = {p.relative_to(DOCS).as_posix(): p.read_text() for p in DOCS.rglob("*.html")}
     ids = {k: re.findall(r'\bid="([^"]+)"', v) for k, v in pages.items()}
     for k, v in ids.items():
@@ -373,13 +403,17 @@ def check_links():
                 errors.append(f"{k}: リンク切れ {h}")
         if "[[" in v:
             errors.append(f"{k}: 未処理の参照が残っている")
+    for h in search:
+        t, _, a = h.partition("#")
+        if t not in pages or a and a not in ids[t]:
+            errors.append(f"検索: リンク切れ {h}")
     return len(pages)
 
 
 if __name__ == "__main__":
     for f in (build_index, build_where, build_docs, build_common, build_services, build_iso, build_vj):
         f()
-    n = check_links()
+    n = check_links(build_search())
     if errors:
         print("\n".join(errors))
         sys.exit(f"{len(errors)}件の誤り")

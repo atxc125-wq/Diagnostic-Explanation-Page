@@ -1,18 +1,28 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>0x84 暗号で包んで送る – ダイアグの歩き方</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>0x84 暗号で包んで送る | ダイアグの歩き方</title>
 <meta name="description" content="ほかのUDSメッセージを、暗号化や署名で包んで送る。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&amp;display=swap">
 <link rel="stylesheet" href="../css/main.css">
 </head>
-<body>
-<header class="site-header"><div class="header-inner"><a class="header-logo" href="../index.html">ダイアグの歩き方</a><nav aria-label="メイン"><a href="../index.html">全体像</a><a href="../where.html">逆引き</a><a href="../docs.html">文書案内</a><a href="../common.html">共通ルール</a><a href="../services.html" aria-current=page>サービス事典</a></nav></div></header>
-<main>
-<p class="crumb"><a href="../services.html">サービス事典</a>／暗号化した通信</p><h1 class="svtitle"><code>0x84</code> 暗号で包んで送る<small lang="en">SecuredDataTransmission</small></h1><p class="lead">ほかのUDSメッセージを、暗号化や署名で包んで送る。</p><p>盗み見や改ざんから、診断の中身そのものを守るため。</p><section><h2>やり取りの例</h2><div class="talk"><div class="msg req"><span class="who">テスター</span><ol class="bytes"><li class="b b-sid"><code>84</code><span>サービスID</span></li><li class="b b-data"><code>…</code><span>方式や署名の情報</span></li><li class="b b-data"><code>…</code><span>包まれた元の要求</span></li></ol></div><div class="msg res"><span class="who">ECU</span><ol class="bytes"><li class="b b-sid"><code>C4</code><span>84＋40</span></li><li class="b b-data"><code>…</code><span>方式や署名の情報</span></li><li class="b b-data"><code>…</code><span>包まれた元の応答</span></li></ol></div></div><p class="hint">値は説明用の例です。</p></section><section><h2>断られるときの理由</h2><ul class="chips"><li><a href="../common.html#nrc13"><code>0x13</code> 長さか形式が違う</a></li></ul><p>通常セッションでは、一般に<b>包む中身による</b>。 <a class="ref ref-iso" href="../iso14229-1.html#c9.2" title="ISO 14229-1:2026 p.32／2020年版は10.2.1">ISO 9.2.1</a></p></section><section><h2>つまずきやすい点</h2><ul><li><a class="svc" href="../s/29.html"><b>0x29</b> 証明書などで認証する</a>は「相手が本物か」、こちらは「中身を守る」。役割が違う。</li><li>仕組みは15.1の「セキュリティ副層」から読む。<a class="ref ref-iso" href="../iso14229-1.html#c15.1" title="ISO 14229-1:2026 p.327／2020年版は16.1">ISO 15.1</a></li></ul></section><section><h2>ECU側ではどう動くか</h2><ul><li>AUTOSARのDcmは、0x84には対応していないと明記している。使うなら別に作り込む。<a class="ref ref-ar" href="https://www.autosar.org/fileadmin/standards/R26-11/CP/AUTOSAR_CP_SWS_DiagnosticCommunicationManager.pdf#page=32" target="_blank" rel="noopener" title="AUTOSAR R26-11 原文PDFのp.32を開く">Dcm 4.1</a></li></ul></section><section><h2>規格のどこにあるか</h2><table><tr><th scope="row">ISO 14229-1:2026</th><td><a href="../iso14229-1.html#c15.2">15.2</a></td><td>p.334</td></tr><tr><th scope="row">ISO 14229-1:2020</th><td>16.2</td><td>p.358</td></tr></table></section><nav class="pager" aria-label="前後のサービス"><a href="38.html">← 0x38 ファイル単位で転送する</a></nav>
+<body data-base="../">
+<a class="skip" href="#main">本文へ移動</a>
+<header>
+<div class="bar"><a class="brand" href="../index.html">ダイアグの歩き方</a>
+<form id="sform" role="search"><label class="vh" for="q">検索</label><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="サービス番号・NRC・知りたいこと"><div id="hits" hidden></div></form></div>
+<nav id="nav" aria-label="ページ"><a href="../index.html">全体像</a><a href="../where.html">逆引き</a><a href="../docs.html">文書案内</a><a href="../common.html">共通ルール</a><a href="../services.html" aria-current=page>サービス事典</a></nav>
+</header>
+<main id="main" tabindex="-1">
+<div class="hero"><div class="wrap"><p class="crumb"><a href="../services.html">サービス事典</a>／暗号化した通信</p><h1 class="svtitle"><code>0x84</code> 暗号で包んで送る<small lang="en">SecuredDataTransmission</small></h1><p class="one">ほかのUDSメッセージを、暗号化や署名で包んで送る。</p><p>盗み見や改ざんから、診断の中身そのものを守るため。</p></div></div>
+<div class="wrap page"><section><h2>やり取りの例</h2><div class="talk"><div class="msg req"><span class="who">テスター</span><ol class="bytes"><li class="b b-sid"><code>84</code><span>サービスID</span></li><li class="b b-data"><code>…</code><span>方式や署名の情報</span></li><li class="b b-data"><code>…</code><span>包まれた元の要求</span></li></ol></div><div class="msg res"><span class="who">ECU</span><ol class="bytes"><li class="b b-sid"><code>C4</code><span>84＋40</span></li><li class="b b-data"><code>…</code><span>方式や署名の情報</span></li><li class="b b-data"><code>…</code><span>包まれた元の応答</span></li></ol></div></div><p class="hint">値は説明用の例です。</p></section><section><h2>断られるときの理由</h2><ul class="chips"><li><a href="../common.html#nrc13"><code>0x13</code> 長さか形式が違う</a></li></ul><p>通常セッションでは、一般に<b>包む中身による</b>。 <a class="ref ref-iso" href="../iso14229-1.html#c9.2" title="ISO 14229-1:2026 p.32／2020年版は10.2.1">ISO 9.2.1</a></p></section><section><h2>つまずきやすい点</h2><ul><li><a class="svc" href="../s/29.html"><b>0x29</b> 証明書などで認証する</a>は「相手が本物か」、こちらは「中身を守る」。役割が違う。</li><li>仕組みは15.1の「セキュリティ副層」から読む。<a class="ref ref-iso" href="../iso14229-1.html#c15.1" title="ISO 14229-1:2026 p.327／2020年版は16.1">ISO 15.1</a></li></ul></section><section><h2>ECU側ではどう動くか</h2><ul><li>AUTOSARのDcmは、0x84には対応していないと明記している。使うなら別に作り込む。<a class="ref ref-ar" href="https://www.autosar.org/fileadmin/standards/R26-11/CP/AUTOSAR_CP_SWS_DiagnosticCommunicationManager.pdf#page=32" target="_blank" rel="noopener" title="AUTOSAR R26-11 原文PDFのp.32を開く">Dcm 4.1</a></li></ul></section><section><h2>規格のどこにあるか</h2><table><tr><th scope="row">ISO 14229-1:2026</th><td><a href="../iso14229-1.html#c15.2">15.2</a></td><td>p.334</td></tr><tr><th scope="row">ISO 14229-1:2020</th><td>16.2</td><td>p.358</td></tr></table></section><nav class="pager" aria-label="前後のサービス"><a href="38.html">← 0x38 ファイル単位で転送する</a></nav></div>
 </main>
-<footer class="site-footer"><p><strong>非公式の解説です。</strong>ISO、AUTOSAR、ASAM、ベクターの承認や後援は受けていません。規格や資料の本文は載せていません。設計や適合の判断には、必ず原文と自動車メーカーの仕様書を使ってください。</p><p>更新：2026-12-24</p></footer>
+<footer><div class="wrap"><p>非公式の解説です。ISO、AUTOSAR、ASAM、ベクターの承認や後援は受けていません。日本語の説明は要約で、規格や資料の本文は載せていません。設計や適合の判断には、必ず原文と自動車メーカーの仕様書を使ってください。</p><p>更新：2026-12-24</p></div></footer>
+<script src="../js/search-data.js" defer></script>
 <script src="../js/main.js" defer></script>
 </body>
 </html>
