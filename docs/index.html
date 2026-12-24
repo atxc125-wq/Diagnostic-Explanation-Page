@@ -15,12 +15,12 @@
 <header>
 <div class="bar"><a class="brand" href="index.html">ダイアグの歩き方</a>
 <form id="sform" role="search"><label class="vh" for="q">検索</label><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="サービス番号・NRC・知りたいこと"><div id="hits" hidden></div></form></div>
-<nav id="nav" aria-label="ページ"><a href="index.html" aria-current=page>全体像</a><a href="where.html">逆引き</a><a href="docs.html">文書案内</a><a href="common.html">共通ルール</a><a href="services.html">サービス事典</a><a href="cdd.html">CDD</a><a href="vector.html">製品の地図</a></nav>
+<nav id="nav" aria-label="ページ"><a href="index.html" aria-current=page>全体像</a><a href="where.html">逆引き</a><a href="docs.html">文書案内</a><a href="common.html">共通ルール</a><a href="services.html">サービス事典</a><a href="repro.html">リプロ</a><a href="security.html">セキュリティ</a><a href="cdd.html">CDD</a><a href="vector.html">製品の地図</a><a href="words.html">用語集</a></nav>
 </header>
 <main id="main" tabindex="-1">
 <div class="hero"><div class="wrap"><h1>ダイアグの文書は役割で分かれている。まず、地図を見る</h1>
 <p>車の診断通信（ダイアグ）は、テスターとECUの会話です。どの文書が会話のどこを決めているかを、日本語で案内します。中心は、オレンジの1冊です。</p>
-<div class="arch"><div class="layer"><h3>テスター<small>要求を送る側</small></h3><div class="cell"><a class="chip " href="cdd.html">CDD</a><a class="chip " href="docs.html">ODX</a><small>どんな要求を送れるかを書いたデータ。</small></div></div><div class="layer"><h3>言葉<small>要求と応答の形</small></h3><div class="cell"><a class="chip hit" href="iso14229-1.html">ISO 14229-1</a><a class="chip " href="docs.html">ISO 14229-2</a><small>UDSの決まり。応答の待ち時間だけは14229-2に分かれている。</small></div></div><div class="layer"><h3>運び方<small>通信路ごとの送り方</small></h3><div class="cell"><a class="chip " href="docs.html">ISO 15765-2（CAN）</a><a class="chip " href="docs.html">ISO 13400-2（DoIP）</a><small>CANでは長いメッセージを分割する。Ethernetで使う方法はDoIPという。</small></div></div><div class="layer"><h3>ECUの受付<small>確認し、実行し、応答する</small></h3><div class="cell"><a class="chip " href="docs.html">AUTOSAR Dcm</a><small>要求を受けられる状態かを順に調べ、だめなら理由の番号を返す。</small></div></div><div class="layer"><h3>ECUの記録係<small>故障を残す</small></h3><div class="cell"><a class="chip " href="docs.html">AUTOSAR Dem</a><small>検査の結果から故障を判定し、DTCとして記録する。</small></div></div><div class="layer"><h3>守り<small>だれに許すか</small></h3><div class="cell"><a class="chip " href="docs.html">UN R155</a><a class="chip " href="docs.html">UN R156</a><a class="chip " href="docs.html">ISO/SAE 21434</a><a class="chip " href="docs.html">ISO 24089</a><small>法規と、開発の進め方の規格。</small></div></div></div></div></div>
+<div class="arch"><div class="layer"><h3>テスター<small>要求を送る側</small></h3><div class="cell"><a class="chip " href="cdd.html">CDD</a><a class="chip " href="others.html#odx">ODX</a><small>どんな要求を送れるかを書いたデータ。</small></div></div><div class="layer"><h3>言葉<small>要求と応答の形</small></h3><div class="cell"><a class="chip hit" href="iso14229-1.html">ISO 14229-1</a><a class="chip " href="others.html#iso14229-2">ISO 14229-2</a><small>UDSの決まり。応答の待ち時間だけは14229-2に分かれている。</small></div></div><div class="layer"><h3>運び方<small>通信路ごとの送り方</small></h3><div class="cell"><a class="chip " href="others.html#iso15765-2">ISO 15765-2（CAN）</a><a class="chip " href="others.html#iso13400-2">ISO 13400-2（DoIP）</a><small>CANでは長いメッセージを分割する。Ethernetで使う方法はDoIPという。</small></div></div><div class="layer"><h3>ECUの受付<small>確認し、実行し、応答する</small></h3><div class="cell"><a class="chip " href="docs.html">AUTOSAR Dcm</a><small>要求を受けられる状態かを順に調べ、だめなら理由の番号を返す。</small></div></div><div class="layer"><h3>ECUの記録係<small>故障を残す</small></h3><div class="cell"><a class="chip " href="docs.html">AUTOSAR Dem</a><small>検査の結果から故障を判定し、DTCとして記録する。</small></div></div><div class="layer"><h3>守り<small>だれに許すか</small></h3><div class="cell"><a class="chip " href="security.html#law">UN R155</a><a class="chip " href="security.html#law">UN R156</a><a class="chip " href="others.html#iso21434">ISO/SAE 21434</a><a class="chip " href="others.html#iso21434">ISO 24089</a><small>法規と、開発の進め方の規格。</small></div></div></div></div></div>
 
 <section class="band"><div class="wrap"><h2>ダイアグは、質問と返事</h2>
 <p>テスターがECUに要求を送り、ECUが応答を返す。基本はこれだけです。たとえば車台番号を聞くと、こうなります。</p>
@@ -35,6 +35,8 @@
 <li><b><a href="hajimete.html">はじめての診断</a></b><span>2章、4章、5章を読む。日本語で全体がつかめる。</span></li>
 <li><b><a href="services.html">サービス事典</a>の★印</b><span>よく使う16個から。残りは必要になってからでよい。</span></li>
 <li><b><a href="cdd.html">CDDの読み解き方</a></b><span>自分のECUが何に対応しているかは、規格ではなくCDDに書いてある。</span></li>
+<li><b><a href="repro.html">リプロの手順</a></b><span>ここまでのサービスが、1つの流れの中でどう使われるかが分かる。</span></li>
+<li><b><a href="security.html">診断のセキュリティ</a></b><span>0x27と0x29の違い、書き込むソフトの守り方。</span></li>
 <li><b><a href="iso14229-1.html">ISO 14229-1の案内</a></b><span>7章と8章を先に読み、あとは使うサービスの節だけ引く。</span></li>
 </ol>
 </div></section>
@@ -43,20 +45,19 @@
 <ul class="cards">
 <li><a href="common.html#nrc"><b>7Fが返ってきた</b><span>NRC一覧から、まず疑うことを探す</span></a></li>
 <li><a href="where.html"><b>どこに書いてあるか分からない</b><span>知りたいことから、文書と章を逆引き</span></a></li>
+<li><a href="repro.html#fail"><b>書き換えが途中で止まった</b><span>止まった所とNRCから、原因を探す</span></a></li>
+<li><a href="security.html#s27"><b>ロックや認証が通らない</b><span>0x27と0x29の流れと、断られる理由</span></a></li>
+<li><a href="words.html"><b>略語や用語が分からない</b><span>よく出る言葉を1行で説明</span></a></li>
 <li><a href="cdd.html"><b>CDDを渡された</b><span>どこから見て、どう読むか</span></a></li>
 <li><a href="vector.html"><b>どのツールを使うか迷う</b><span>やりたいことから、ベクターと他社の製品を選ぶ</span></a></li>
 <li><a href="docs.html"><b>文書の種類を知りたい</b><span>無料か有料か、何の本かの一覧</span></a></li>
 </ul></div></section>
 
-<section class="band zone"><div class="wrap"><h2>これから追加するページ</h2>
-<ul class="plain"><li>リプロの手順と、診断のセキュリティ（第3弾）</li></ul>
-<p>それまでは、<a href="where.html#リプロ">リプロ</a>と<a href="where.html#セキュリティ">セキュリティ</a>の逆引きを使ってください。</p></div></section>
-
-<section class="band"><div class="wrap"><h2>このサイトの情報の確かさ</h2>
+<section class="band zone"><div class="wrap"><h2>このサイトの情報の確かさ</h2>
 <p>文の後ろの印は、その章や節で確認できることを示します。</p>
 <table><thead><tr><th>印</th><th>何を確認したか</th></tr></thead>
-<tr><td><span class="ref ref-ar">Dcm</span> <span class="ref ref-ar">Dem</span></td><td>AUTOSAR R26-11の原文を読んで書いた。押すと公式PDFの該当ページが開く。</td></tr>
-<tr><td><span class="ref ref-vj">はじめて</span> <span class="ref ref-vj">CANdela</span> <span class="ref ref-vj">Indigo</span></td><td>ベクター・ジャパンの資料を読んで書いた。</td></tr>
+<tr><td><span class="ref ref-ar">Dcm</span> <span class="ref ref-ar">Dem</span> <span class="ref ref-ar">FOTA解説</span></td><td>AUTOSAR R26-11の原文を読んで書いた。押すと公式PDFの該当ページが開く。</td></tr>
+<tr><td><span class="ref ref-vj">はじめて</span> <span class="ref ref-vj">CANdela</span> <span class="ref ref-vj">Indigo</span> <span class="ref ref-vj">vFlash</span> <span class="ref ref-vj">CANoe</span></td><td>ベクター・ジャパンの資料を読んで書いた。</td></tr>
 <tr><td><span class="ref ref-web">公式</span></td><td>製品の公開情報を検索して、役割だけを確かめた。</td></tr>
 <tr><td><span class="ref ref-iso">ISO</span></td><td>ISO 14229-1の<strong>公開されている目次で場所だけ</strong>確認した。本文は未確認。</td></tr>
 <tr><td>印なし</td><td>UDSの一般的な知識。メッセージ例とNRCの一覧も、特に印がなければこれにあたる。</td></tr></table></div></section>
