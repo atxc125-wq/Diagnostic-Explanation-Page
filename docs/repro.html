@@ -15,7 +15,7 @@
 <header>
 <div class="bar"><a class="brand" href="index.html">ダイアグの歩き方</a>
 <form id="sform" role="search"><label class="vh" for="q">検索</label><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="サービス番号・NRC・知りたいこと"><div id="hits" hidden></div></form></div>
-<nav id="nav" aria-label="ページ"><a href="index.html">全体像</a><a href="where.html">逆引き</a><a href="docs.html">文書案内</a><a href="common.html">共通ルール</a><a href="services.html">サービス事典</a><a href="repro.html" aria-current=page>リプロ</a><a href="security.html">セキュリティ</a><a href="cdd.html">CDD</a><a href="vector.html">製品の地図</a><a href="words.html">用語集</a></nav>
+<nav id="nav" aria-label="ページ"><a href="index.html">全体像</a><a href="where.html">逆引き</a><a href="docs.html">文書案内</a><a href="common.html">共通ルール</a><a href="services.html">サービス事典</a><a href="repro.html" aria-current=page>リプロ</a><a href="security.html">セキュリティ</a><a href="cdd.html">CDD</a><a href="vector.html">製品の地図</a><a href="j1939.html">J1939</a><a href="words.html">用語集</a></nav>
 </header>
 <main id="main" tabindex="-1">
 <div class="hero"><div class="wrap"><h1>リプロは、準備・書き込み・後始末の3段階</h1><p>ECUのソフトを、診断通信で書き換える手順です。細かい順番や番号は自動車メーカーごとに違いますが、骨組みは共通です。</p><div class="arch"><div class="layer"><h3>1　準備<small>アプリが動く</small></h3><div class="cell"><a class="chip" href="#prep">拡張セッションに入る</a><a class="chip" href="#prep">今のソフトの版を読む</a><a class="chip" href="#prep">書き換えてよい状態か聞く</a><a class="chip" href="#prep">故障の記録を止める</a><a class="chip" href="#prep">通常の通信を止める</a></div></div><div class="layer"><h3>2　書き込み<small>ブートローダが動く</small></h3><div class="cell"><a class="chip" href="#prog">書き込み用セッションに入る</a><a class="chip" href="#prog">ロックを外す</a><a class="chip" href="#prog">だれがいつ書いたかを残す</a><a class="chip" href="#prog">消す</a><a class="chip" href="#prog">送る場所と長さを伝える</a><a class="chip" href="#prog">中身を送る</a><a class="chip" href="#prog">送り終えたと伝える</a><a class="chip" href="#prog">中身が正しいか確かめさせる</a><a class="chip" href="#prog">組み合わせが合うか確かめさせる</a></div></div><div class="layer"><h3>3　後始末<small>アプリが動く</small></h3><div class="cell"><a class="chip" href="#post">再起動する</a><a class="chip" href="#post">通常の通信を再開する</a><a class="chip" href="#post">故障の記録を再開する</a><a class="chip" href="#post">故障の記録を消す</a><a class="chip" href="#post">通常セッションに戻す</a></div></div></div></div></div>
@@ -51,7 +51,7 @@
 
 <section id="read"><h2>もとの文書</h2><ul><li>標準の手順：<a class="ref ref-iso" href="iso14229-1.html#c16.2" title="ISO 14229-1:2026 p.343">ISO 16.2</a> <a class="ref ref-iso" href="iso14229-1.html#c16.3" title="ISO 14229-1:2026 p.344／2020年版は17.2">ISO 16.3</a> 手順どおりのメッセージ例は <a class="ref ref-iso" href="iso14229-1.html#c16.5" title="ISO 14229-1:2026 p.357／2020年版は17.4">ISO 16.5</a></li><li>ECUに求められること：<a class="ref ref-iso" href="iso14229-1.html#c16.4" title="ISO 14229-1:2026 p.353／2020年版は17.3">ISO 16.4</a></li><li>転送の通し例：<a class="ref ref-iso" href="iso14229-1.html#c14.5.5" title="ISO 14229-1:2026 p.313／2020年版は15.5.5">ISO 14.5.5</a></li><li>書き換えの道具：<a href="vflash.html">vFlash 設定のヒントの案内</a></li><li>最後に従うのは、自動車メーカーのリプロ仕様書です。</li></ul></section></div>
 </main>
-<footer><div class="wrap"><p>非公式の解説です。ISO、AUTOSAR、ASAM、ベクターの承認や後援は受けていません。日本語の説明は要約で、規格や資料の本文は載せていません。設計や適合の判断には、必ず原文と自動車メーカーの仕様書を使ってください。</p><p>更新：2026-12-24</p></div></footer>
+<footer><div class="wrap"><p>非公式の解説です。ISO、AUTOSAR、ASAM、ベクターの承認や後援は受けていません。日本語の説明は要約で、規格や資料の本文は載せていません。設計や適合の判断には、必ず原文と自動車メーカーの仕様書を使ってください。</p><p>更新：2026-12-25</p></div></footer>
 <script src="js/search-data.js" defer></script>
 <script src="js/main.js" defer></script>
 </body>

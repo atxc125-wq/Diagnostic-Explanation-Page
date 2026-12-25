@@ -15,7 +15,7 @@
 <header>
 <div class="bar"><a class="brand" href="index.html">ダイアグの歩き方</a>
 <form id="sform" role="search"><label class="vh" for="q">検索</label><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="サービス番号・NRC・知りたいこと"><div id="hits" hidden></div></form></div>
-<nav id="nav" aria-label="ページ"><a href="index.html">全体像</a><a href="where.html">逆引き</a><a href="docs.html">文書案内</a><a href="common.html">共通ルール</a><a href="services.html">サービス事典</a><a href="repro.html">リプロ</a><a href="security.html">セキュリティ</a><a href="cdd.html" aria-current=page>CDD</a><a href="vector.html">製品の地図</a><a href="words.html">用語集</a></nav>
+<nav id="nav" aria-label="ページ"><a href="index.html">全体像</a><a href="where.html">逆引き</a><a href="docs.html">文書案内</a><a href="common.html">共通ルール</a><a href="services.html">サービス事典</a><a href="repro.html">リプロ</a><a href="security.html">セキュリティ</a><a href="cdd.html" aria-current=page>CDD</a><a href="vector.html">製品の地図</a><a href="j1939.html">J1939</a><a href="words.html">用語集</a></nav>
 </header>
 <main id="main" tabindex="-1">
 <div class="hero"><div class="wrap"><h1>CDDの読み解き方</h1><p>CDDは、ECU 1台の診断仕様を書いたファイルです。規格のUDSが「言葉の文法」なら、CDDは「このECUに何を聞けるか」の一覧にあたります。</p></div></div>
@@ -52,7 +52,7 @@
 <section id="traps"><h2>つまずきやすい点</h2><ul><li>CDDの通信の値は、主にテスター側が使う。書き換えても、それだけでECUの動きは変わらない。<a class="ref ref-vj" href="candela.html#cs-18" title="ベクター「CANdelaStudio 設定のヒント（初級編）」p.19">CANdela初級 p.19</a></li><li>DTCは「DTCプール」に作っただけでは使われない。Base VariantのFault Memoryに入れて初めて有効になる。<a class="ref ref-vj" href="candela.html#cs-29" title="ベクター「CANdelaStudio 設定のヒント（初級編）」p.30">CANdela初級 p.30</a></li><li>DTCを入れるとき、「参照」ならプールの変更が反映され、「コピー」なら切り離される。直したのに変わらないときは、ここを疑う。<a class="ref ref-vj" href="candela.html#cs-29" title="ベクター「CANdelaStudio 設定のヒント（初級編）」p.30">CANdela初級 p.30</a></li><li>項目の名前や、使えるデータタイプは、CDDTによって違う。会社のCDDが、この説明や資料の画面と同じとは限らない。<a class="ref ref-vj" href="candela.html#cs-10" title="ベクター「CANdelaStudio 設定のヒント（初級編）」p.11">CANdela初級 p.11</a> <a class="ref ref-vj" href="candela.html#cs-65" title="ベクター「CANdelaStudio 設定のヒント（初級編）」p.65">CANdela初級 p.65</a></li><li>編集したら「一貫性のチェック」を行う。ただし、確かめるのはデータの矛盾だけで、ECUの実物と合っているかは分からない。<a class="ref ref-vj" href="candela.html#cs-48" title="ベクター「CANdelaStudio 設定のヒント（初級編）」p.48">CANdela初級 p.48</a> <a class="ref ref-vj" href="candela.html#cs2-30" title="ベクター「CANdelaStudio 設定のヒント（中・上級編）」p.30">CANdela中上級 p.30</a></li><li>DTCはExcelで出し入れできるが、DIDにはその機能がない。<a class="ref ref-vj" href="candela.html#cs2-25" title="ベクター「CANdelaStudio 設定のヒント（中・上級編）」p.25">CANdela中上級 p.25</a> <a class="ref ref-vj" href="candela.html#cs2-25" title="ベクター「CANdelaStudio 設定のヒント（中・上級編）」p.28">CANdela中上級 p.28</a></li><li>メールなどで送るとCDDが壊れることがある。ZIPにして送る。<a class="ref ref-vj" href="candela.html#cs2-37" title="ベクター「CANdelaStudio 設定のヒント（中・上級編）」p.37">CANdela中上級 p.37</a></li></ul></section>
 <section><h2>次に読むもの</h2><ul><li><a href="candela.html">CANdelaStudio 資料の案内</a>：実際に編集する人向け</li><li><a href="vector.html">製品の地図</a>：CDDを使う道具の全体像</li></ul></section></div>
 </main>
-<footer><div class="wrap"><p>非公式の解説です。ISO、AUTOSAR、ASAM、ベクターの承認や後援は受けていません。日本語の説明は要約で、規格や資料の本文は載せていません。設計や適合の判断には、必ず原文と自動車メーカーの仕様書を使ってください。</p><p>更新：2026-12-24</p></div></footer>
+<footer><div class="wrap"><p>非公式の解説です。ISO、AUTOSAR、ASAM、ベクターの承認や後援は受けていません。日本語の説明は要約で、規格や資料の本文は載せていません。設計や適合の判断には、必ず原文と自動車メーカーの仕様書を使ってください。</p><p>更新：2026-12-25</p></div></footer>
 <script src="js/search-data.js" defer></script>
 <script src="js/main.js" defer></script>
 </body>

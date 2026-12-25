@@ -15,7 +15,7 @@
 <header>
 <div class="bar"><a class="brand" href="index.html">ダイアグの歩き方</a>
 <form id="sform" role="search"><label class="vh" for="q">検索</label><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="サービス番号・NRC・知りたいこと"><div id="hits" hidden></div></form></div>
-<nav id="nav" aria-label="ページ"><a href="index.html">全体像</a><a href="where.html">逆引き</a><a href="docs.html">文書案内</a><a href="common.html">共通ルール</a><a href="services.html">サービス事典</a><a href="repro.html">リプロ</a><a href="security.html" aria-current=page>セキュリティ</a><a href="cdd.html">CDD</a><a href="vector.html">製品の地図</a><a href="words.html">用語集</a></nav>
+<nav id="nav" aria-label="ページ"><a href="index.html">全体像</a><a href="where.html">逆引き</a><a href="docs.html">文書案内</a><a href="common.html">共通ルール</a><a href="services.html">サービス事典</a><a href="repro.html">リプロ</a><a href="security.html" aria-current=page>セキュリティ</a><a href="cdd.html">CDD</a><a href="vector.html">製品の地図</a><a href="j1939.html">J1939</a><a href="words.html">用語集</a></nav>
 </header>
 <main id="main" tabindex="-1">
 <div class="hero"><div class="wrap"><h1>診断のセキュリティ</h1><p>診断は、ECUの中身を読み書きできる強い入り口です。守りは1つではなく、答える問いの違う仕組みを重ねます。</p></div></div>
@@ -58,7 +58,7 @@
 <table class="stack"><thead><tr><th>条項</th><th>求めていること（要約）</th><th>診断での応え方の例</th></tr></thead><tr><th scope="row"><a href="https://atxc125-wq.github.io/Regulations-to-ja/R155/overview.html" target="_blank" rel="noopener">R155 7.3.4</a></th><td>見つけたリスクに対策を入れる</td><td>診断の口も、リスク評価の対象に入れる</td></tr><tr><th scope="row"><a href="https://atxc125-wq.github.io/Regulations-to-ja/R155/overview.html" target="_blank" rel="noopener">R155 7.3.8</a></th><td>暗号は、合意された標準に沿う</td><td>独自の0x27の計算だけに頼らない</td></tr><tr><th scope="row"><a href="https://atxc125-wq.github.io/Regulations-to-ja/R156/overview.html" target="_blank" rel="noopener">R156 7.2.1.1</a></th><td>更新するソフトの真正性と完全性を守る</td><td>書き込むソフトの署名を検証する</td></tr><tr><th scope="row"><a href="https://atxc125-wq.github.io/Regulations-to-ja/R156/overview.html" target="_blank" rel="noopener">R156 7.2.2.1.1</a></th><td>失敗したら前の版に戻すか、安全な状態にする（無線の更新）</td><td>2面の領域と、ロールバック</td></tr><tr><th scope="row"><a href="https://atxc125-wq.github.io/Regulations-to-ja/R156/overview.html" target="_blank" rel="noopener">R156 7.2.2.1.2</a></th><td>電力が足りるときだけ更新する（無線の更新）</td><td>書き込み前の条件の確認</td></tr></table>
 <p>条文の日本語訳は、別サイトの<a href="https://atxc125-wq.github.io/Regulations-to-ja/R155/overview.html" target="_blank" rel="noopener">R155</a>と<a href="https://atxc125-wq.github.io/Regulations-to-ja/R156/overview.html" target="_blank" rel="noopener">R156</a>にあります。</p></section></div>
 </main>
-<footer><div class="wrap"><p>非公式の解説です。ISO、AUTOSAR、ASAM、ベクターの承認や後援は受けていません。日本語の説明は要約で、規格や資料の本文は載せていません。設計や適合の判断には、必ず原文と自動車メーカーの仕様書を使ってください。</p><p>更新：2026-12-24</p></div></footer>
+<footer><div class="wrap"><p>非公式の解説です。ISO、AUTOSAR、ASAM、ベクターの承認や後援は受けていません。日本語の説明は要約で、規格や資料の本文は載せていません。設計や適合の判断には、必ず原文と自動車メーカーの仕様書を使ってください。</p><p>更新：2026-12-25</p></div></footer>
 <script src="js/search-data.js" defer></script>
 <script src="js/main.js" defer></script>
 </body>

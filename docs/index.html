@@ -15,7 +15,7 @@
 <header>
 <div class="bar"><a class="brand" href="index.html">ダイアグの歩き方</a>
 <form id="sform" role="search"><label class="vh" for="q">検索</label><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="サービス番号・NRC・知りたいこと"><div id="hits" hidden></div></form></div>
-<nav id="nav" aria-label="ページ"><a href="index.html" aria-current=page>全体像</a><a href="where.html">逆引き</a><a href="docs.html">文書案内</a><a href="common.html">共通ルール</a><a href="services.html">サービス事典</a><a href="repro.html">リプロ</a><a href="security.html">セキュリティ</a><a href="cdd.html">CDD</a><a href="vector.html">製品の地図</a><a href="words.html">用語集</a></nav>
+<nav id="nav" aria-label="ページ"><a href="index.html" aria-current=page>全体像</a><a href="where.html">逆引き</a><a href="docs.html">文書案内</a><a href="common.html">共通ルール</a><a href="services.html">サービス事典</a><a href="repro.html">リプロ</a><a href="security.html">セキュリティ</a><a href="cdd.html">CDD</a><a href="vector.html">製品の地図</a><a href="j1939.html">J1939</a><a href="words.html">用語集</a></nav>
 </header>
 <main id="main" tabindex="-1">
 <div class="hero"><div class="wrap"><h1>ダイアグの文書は役割で分かれている。まず、地図を見る</h1>
@@ -47,6 +47,7 @@
 <li><a href="where.html"><b>どこに書いてあるか分からない</b><span>知りたいことから、文書と章を逆引き</span></a></li>
 <li><a href="repro.html#fail"><b>書き換えが途中で止まった</b><span>止まった所とNRCから、原因を探す</span></a></li>
 <li><a href="security.html#s27"><b>ロックや認証が通らない</b><span>0x27と0x29の流れと、断られる理由</span></a></li>
+<li><a href="j1939.html"><b>DM1やSPNが出てきた</b><span>トラックやバスの、J1939の診断</span></a></li>
 <li><a href="words.html"><b>略語や用語が分からない</b><span>よく出る言葉を1行で説明</span></a></li>
 <li><a href="cdd.html"><b>CDDを渡された</b><span>どこから見て、どう読むか</span></a></li>
 <li><a href="vector.html"><b>どのツールを使うか迷う</b><span>やりたいことから、ベクターと他社の製品を選ぶ</span></a></li>
@@ -56,14 +57,14 @@
 <section class="band zone"><div class="wrap"><h2>このサイトの情報の確かさ</h2>
 <p>文の後ろの印は、その章や節で確認できることを示します。</p>
 <table><thead><tr><th>印</th><th>何を確認したか</th></tr></thead>
-<tr><td><span class="ref ref-ar">Dcm</span> <span class="ref ref-ar">Dem</span> <span class="ref ref-ar">FOTA解説</span></td><td>AUTOSAR R26-11の原文を読んで書いた。押すと公式PDFの該当ページが開く。</td></tr>
+<tr><td><span class="ref ref-ar">Dcm</span> <span class="ref ref-ar">Dem</span> <span class="ref ref-ar">FOTA解説</span> <span class="ref ref-ar">J1939Dcm</span>など</td><td>AUTOSAR R26-11の原文を読んで書いた。押すと公式PDFの該当ページが開く。</td></tr>
 <tr><td><span class="ref ref-vj">はじめて</span> <span class="ref ref-vj">CANdela</span> <span class="ref ref-vj">Indigo</span> <span class="ref ref-vj">vFlash</span> <span class="ref ref-vj">CANoe</span></td><td>ベクター・ジャパンの資料を読んで書いた。</td></tr>
 <tr><td><span class="ref ref-web">公式</span></td><td>製品の公開情報を検索して、役割だけを確かめた。</td></tr>
 <tr><td><span class="ref ref-iso">ISO</span></td><td>ISO 14229-1の<strong>公開されている目次で場所だけ</strong>確認した。本文は未確認。</td></tr>
-<tr><td>印なし</td><td>UDSの一般的な知識。メッセージ例とNRCの一覧も、特に印がなければこれにあたる。</td></tr></table></div></section>
+<tr><td>印なし</td><td>UDSやJ1939の一般的な知識。メッセージ例とNRCの一覧も、特に印がなければこれにあたる。</td></tr></table></div></section>
 
 </main>
-<footer><div class="wrap"><p>非公式の解説です。ISO、AUTOSAR、ASAM、ベクターの承認や後援は受けていません。日本語の説明は要約で、規格や資料の本文は載せていません。設計や適合の判断には、必ず原文と自動車メーカーの仕様書を使ってください。</p><p>更新：2026-12-24</p></div></footer>
+<footer><div class="wrap"><p>非公式の解説です。ISO、AUTOSAR、ASAM、ベクターの承認や後援は受けていません。日本語の説明は要約で、規格や資料の本文は載せていません。設計や適合の判断には、必ず原文と自動車メーカーの仕様書を使ってください。</p><p>更新：2026-12-25</p></div></footer>
 <script src="js/search-data.js" defer></script>
 <script src="js/main.js" defer></script>
 </body>

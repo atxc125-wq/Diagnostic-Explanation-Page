@@ -21,6 +21,11 @@ DOC_GROUPS = [
         ("AUTOSAR CP SWS Dem", "故障の判定と記録をする部品の仕様。DTCの状態ビットの動きはここ。582ページ。", "無料", None, "https://www.autosar.org/fileadmin/standards/R26-11/CP/AUTOSAR_CP_SWS_DiagnosticEventManager.pdf"),
         ("AUTOSAR CP EXP FirmwareOverTheAir", "走りながら裏で書き換える方法の解説書。UDSのサービスで実現する。41ページ。", "無料", "repro.html#ota", "https://www.autosar.org/fileadmin/standards/R26-11/CP/AUTOSAR_CP_EXP_FirmwareOverTheAir.pdf"),
     ]),
+    ("商用車（J1939）", [
+        ("SAE J1939-73", "J1939の診断。DM1などのメッセージの形と動き。", "有料", "j1939.html", "https://saemobilus.sae.org/standards/j193973_202412-application-layer-diagnostics"),
+        ("SAE J1939DA", "SPN、FMI、PGNの番号の一覧。", "有料", "j1939.html#read", None),
+        ("AUTOSAR CP SWS J1939Dcm", "DMを送り、要求に答える部品の仕様。120ページ。", "無料", "j1939.html#read", "https://www.autosar.org/fileadmin/standards/R26-11/CP/AUTOSAR_CP_SWS_SAEJ1939DiagnosticCommunicationManager.pdf"),
+    ]),
     ("診断データの書き方", [
         ("CDD（CANdelaStudio）", "ベクターの形式。ECUがどのサービスやDIDに対応するかを書いたデータ。", "ベクターのツールで作る", "cdd.html", "https://www.vector.com/en/product/candelastudio/"),
         ("CANdelaStudio 設定のヒント", "CDDを作る人向けの手引き。初級編と中・上級編の2冊。", "ユーザー向け（ログインなどが必要）", "candela.html", None),
@@ -103,6 +108,10 @@ WHERE = [
     ("ECU開発", "受けた要求がどの順で処理されるか", "[[dcm:7.1.1]] [[dcm:7.3.4]]", "DSL、DSD、DSPの3つに分かれる"),
     ("ECU開発", "DIDをどう設定するか", "[[dcm:7.7]]", ""),
     ("ECU開発", "アプリ側が用意する関数", "[[dcm:8]]", ""),
+    ("商用車", "DM1の中身の読み方", "[[p:j1939#dtc|SPNとFMI]] [[p:j1939#lamp|ランプ]]", "J1939のメッセージ。UDSではない"),
+    ("商用車", "DM1がログに見当たらない", "[[p:j1939#multi|2件以上のとき]] [[jtp:7.5.4.3]]", "分割送信になっていることが多い"),
+    ("商用車", "DMの番号とPGNの一覧", "[[p:j1939#list|DMの一覧]] [[jdcm:7.1.1]]", ""),
+    ("商用車", "J1939の故障とUDSの状態ビットの関係", "[[p:j1939#uds|UDSとの対応]] [[dem:7.10.1]]", ""),
 ]
 
 # ---------- ISO 14229-1 の案内 ----------

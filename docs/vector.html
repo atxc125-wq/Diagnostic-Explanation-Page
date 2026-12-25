@@ -15,7 +15,7 @@
 <header>
 <div class="bar"><a class="brand" href="index.html">ダイアグの歩き方</a>
 <form id="sform" role="search"><label class="vh" for="q">検索</label><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="サービス番号・NRC・知りたいこと"><div id="hits" hidden></div></form></div>
-<nav id="nav" aria-label="ページ"><a href="index.html">全体像</a><a href="where.html">逆引き</a><a href="docs.html">文書案内</a><a href="common.html">共通ルール</a><a href="services.html">サービス事典</a><a href="repro.html">リプロ</a><a href="security.html">セキュリティ</a><a href="cdd.html">CDD</a><a href="vector.html" aria-current=page>製品の地図</a><a href="words.html">用語集</a></nav>
+<nav id="nav" aria-label="ページ"><a href="index.html">全体像</a><a href="where.html">逆引き</a><a href="docs.html">文書案内</a><a href="common.html">共通ルール</a><a href="services.html">サービス事典</a><a href="repro.html">リプロ</a><a href="security.html">セキュリティ</a><a href="cdd.html">CDD</a><a href="vector.html" aria-current=page>製品の地図</a><a href="j1939.html">J1939</a><a href="words.html">用語集</a></nav>
 </header>
 <main id="main" tabindex="-1">
 <div class="hero"><div class="wrap"><h1>製品は、作業の段階で並べると分かる</h1><p>ベクターの診断製品を、仕事の流れの順に並べました。多くの製品がCDDを受け渡しの軸にしています。</p><div class="arch"><div class="layer"><h3>1　仕様を書く<small>ECUが対応するサービスやデータを決めて、ファイルにする</small></h3><div class="cell"><a class="chip" href="#s1">CANdelaStudio</a><a class="chip" href="#s1">ODXStudio</a></div></div><div class="layer"><h3>2　ECUに組み込む<small>要求に答えるソフトを、ECUに入れる</small></h3><div class="cell"><a class="chip" href="#s2">MICROSAR Classic</a><a class="chip" href="#s2">DaVinci Configurator</a></div></div><div class="layer"><h3>3　手で試す<small>要求を1つずつ送り、応答や故障を見る</small></h3><div class="cell"><a class="chip" href="#s3">Indigo</a><a class="chip" href="#s3">CANoe、CANalyzer</a></div></div><div class="layer"><h3>4　自動で試験する<small>仕様どおりに答えるかを、まとめて確かめる</small></h3><div class="cell"><a class="chip" href="#s4">CANoe.DiVa</a></div></div><div class="layer"><h3>5　書き換える<small>ECUのソフトを入れ替える（リプロ）</small></h3><div class="cell"><a class="chip" href="#s5">vFlash</a><a class="chip" href="#s5">MICROSAR Bootloader</a></div></div></div></div></div>
@@ -24,7 +24,7 @@
 <section><h2>工場や整備の現場では</h2><p>ここに並べたのは開発で使う道具です。工場や整備工場には、別の製品があります。たとえばSoftingのTDXや、DSAのPRODISシリーズです。 <a class="ref ref-web" href="https://automotive.softing.com/products/softing-dts.html" target="_blank" rel="noopener" title="公式サイトを開く">Softing DTS 公式</a> <a class="ref ref-web" href="https://www.dsa.de/en/automotive/product/prodis-authoring.html" target="_blank" rel="noopener" title="公式サイトを開く">DSA PRODIS 公式</a></p></section>
 <div class="notice"><b>情報の確かさ</b><p>CANdelaStudio、Indigo、vFlashと、CANoeの0x27・0x29の部分は、手引きを読んで書きました。それ以外の製品は、2026年12月に各社の公開情報を検索して、役割だけを確かめたものです。機能や対応する版は変わるので、選ぶ前に公式サイトで確認してください。「他社なら」は役割が近い製品で、同じことができるという意味ではありません。</p></div></div>
 </main>
-<footer><div class="wrap"><p>非公式の解説です。ISO、AUTOSAR、ASAM、ベクターの承認や後援は受けていません。日本語の説明は要約で、規格や資料の本文は載せていません。設計や適合の判断には、必ず原文と自動車メーカーの仕様書を使ってください。</p><p>更新：2026-12-24</p></div></footer>
+<footer><div class="wrap"><p>非公式の解説です。ISO、AUTOSAR、ASAM、ベクターの承認や後援は受けていません。日本語の説明は要約で、規格や資料の本文は載せていません。設計や適合の判断には、必ず原文と自動車メーカーの仕様書を使ってください。</p><p>更新：2026-12-25</p></div></footer>
 <script src="js/search-data.js" defer></script>
 <script src="js/main.js" defer></script>
 </body>

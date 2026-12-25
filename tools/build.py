@@ -12,18 +12,19 @@ sys.dont_write_bytecode = True
 from services import GROUPS, NRCS, SERVICES  # noqa: E402
 from pages import DOC_GROUPS, DTC_BITS, ISO_CH, VJ_CH, WHERE  # noqa: E402
 import flow as W  # noqa: E402
+import j1939 as J  # noqa: E402
 import vector as V  # noqa: E402
 
 DOCS = ROOT / "docs"
 REFS = json.loads((ROOT / "content/refs.json").read_text())
 AUTOSAR = "https://www.autosar.org/fileadmin/standards/R26-11/CP/AUTOSAR_CP_%s.pdf#page=%d"
 SITE = "ダイアグの歩き方"
-UPDATED = "2026-12-24"
+UPDATED = "2026-12-25"
 esc = html.escape
 errors = []
 
 MARK = {"R": ("読む", "r"), "H": ("必要なとき", "h"), "S": ("飛ばす", "s")}
-NAV = [("index", "全体像"), ("where", "逆引き"), ("docs", "文書案内"), ("common", "共通ルール"), ("services", "サービス事典"), ("repro", "リプロ"), ("security", "セキュリティ"), ("cdd", "CDD"), ("vector", "製品の地図"), ("words", "用語集")]
+NAV = [("index", "全体像"), ("where", "逆引き"), ("docs", "文書案内"), ("common", "共通ルール"), ("services", "サービス事典"), ("repro", "リプロ"), ("security", "セキュリティ"), ("cdd", "CDD"), ("vector", "製品の地図"), ("j1939", "J1939"), ("words", "用語集")]
 ISO_ANCHORS = {c[0] for c in ISO_CH} | {s[0] for c in ISO_CH for s in c[4]}
 
 
@@ -77,10 +78,11 @@ def ref(kind, arg, base, where):
         o = old(arg)
         tip = f"ISO 14229-1:2026 p.{REFS['iso'][arg]}" + (f"／2020年版は{iso_label(o)}" if o else "")
         return f'<a class="ref ref-iso" href="{base}iso14229-1.html#c{a}" title="{tip}">ISO {iso_label(arg)}</a>'
-    if kind in ("dcm", "dem", "fota"):
+    if kind in ("dcm", "dem", "fota", "jdcm", "jtp", "jrm"):
         if arg not in REFS[kind]:
             return bad()
-        f, label = {"dcm": ("SWS_DiagnosticCommunicationManager", "Dcm"), "dem": ("SWS_DiagnosticEventManager", "Dem"), "fota": ("EXP_FirmwareOverTheAir", "FOTA解説")}[kind]
+        f, label = {"dcm": ("SWS_DiagnosticCommunicationManager", "Dcm"), "dem": ("SWS_DiagnosticEventManager", "Dem"), "fota": ("EXP_FirmwareOverTheAir", "FOTA解説"),
+                    "jdcm": ("SWS_SAEJ1939DiagnosticCommunicationManager", "J1939Dcm"), "jtp": ("SWS_SAEJ1939TransportLayer", "J1939Tp"), "jrm": ("SWS_SAEJ1939RequestManager", "J1939Rm")}[kind]
         p = REFS[kind][arg]
         return f'<a class="ref ref-ar" href="{AUTOSAR % (f, p)}" target="_blank" rel="noopener" title="AUTOSAR R26-11 原文PDFのp.{p}を開く">{label} {arg}</a>'
     if kind == "vj":
@@ -186,6 +188,8 @@ def build_search():
     rows += [[f"リプロ：{t}", f"{n}　{q}", f"repro.html#{i}"] for i, n, _, st in W.REPRO for _, _, t, q, _, _ in st]
     rows += [[f"リプロが止まった：{a}", c, "repro.html#fail"] for a, c, _ in W.REPRO_FAIL]
     rows += [[t, d, f"security.html#{i}"] for i, t, d in SEC_PARTS] + [[t, d, f"repro.html#{i}"] for i, t, d in REPRO_PARTS]
+    rows += [[t, d, f"j1939.html#{i}"] for i, t, d in J.PARTS] + [[f"{a} {c}", f"J1939　PGN 0x{b}（{int(b, 16)}）", "j1939.html#list"] for a, b, c, _, _ in J.DMS]
+    rows += [[f"FMI {a} {b}", "J1939の故障の種類", "j1939.html#fmi"] for a, b, _ in J.FMI]
     rows += [[f"NRC 0x{n} {t}", "0x29の認証　" + d, "security.html#nrc29"] for n, t, d in NRC29]
     rows += [[f"用語：{a}", m, f"words.html#w{i}"] for i, (a, m, _) in enumerate(W.WORDS)]
     clean = [[re.sub(r"\[\[[^\]]*\]\]", "", x) for x in r] for r in rows]
@@ -243,6 +247,7 @@ def build_index():
 <li><a href="where.html"><b>どこに書いてあるか分からない</b><span>知りたいことから、文書と章を逆引き</span></a></li>
 <li><a href="repro.html#fail"><b>書き換えが途中で止まった</b><span>止まった所とNRCから、原因を探す</span></a></li>
 <li><a href="security.html#s27"><b>ロックや認証が通らない</b><span>0x27と0x29の流れと、断られる理由</span></a></li>
+<li><a href="j1939.html"><b>DM1やSPNが出てきた</b><span>トラックやバスの、J1939の診断</span></a></li>
 <li><a href="words.html"><b>略語や用語が分からない</b><span>よく出る言葉を1行で説明</span></a></li>
 <li><a href="cdd.html"><b>CDDを渡された</b><span>どこから見て、どう読むか</span></a></li>
 <li><a href="vector.html"><b>どのツールを使うか迷う</b><span>やりたいことから、ベクターと他社の製品を選ぶ</span></a></li>
@@ -252,11 +257,11 @@ def build_index():
 <section><h2>このサイトの情報の確かさ</h2>
 <p>文の後ろの印は、その章や節で確認できることを示します。</p>
 <table><thead><tr><th>印</th><th>何を確認したか</th></tr></thead>
-<tr><td><span class="ref ref-ar">Dcm</span> <span class="ref ref-ar">Dem</span> <span class="ref ref-ar">FOTA解説</span></td><td>AUTOSAR R26-11の原文を読んで書いた。押すと公式PDFの該当ページが開く。</td></tr>
+<tr><td><span class="ref ref-ar">Dcm</span> <span class="ref ref-ar">Dem</span> <span class="ref ref-ar">FOTA解説</span> <span class="ref ref-ar">J1939Dcm</span>など</td><td>AUTOSAR R26-11の原文を読んで書いた。押すと公式PDFの該当ページが開く。</td></tr>
 <tr><td><span class="ref ref-vj">はじめて</span> <span class="ref ref-vj">CANdela</span> <span class="ref ref-vj">Indigo</span> <span class="ref ref-vj">vFlash</span> <span class="ref ref-vj">CANoe</span></td><td>ベクター・ジャパンの資料を読んで書いた。</td></tr>
 <tr><td><span class="ref ref-web">公式</span></td><td>製品の公開情報を検索して、役割だけを確かめた。</td></tr>
 <tr><td><span class="ref ref-iso">ISO</span></td><td>ISO 14229-1の<strong>公開されている目次で場所だけ</strong>確認した。本文は未確認。</td></tr>
-<tr><td>印なし</td><td>UDSの一般的な知識。メッセージ例とNRCの一覧も、特に印がなければこれにあたる。</td></tr></table></section>
+<tr><td>印なし</td><td>UDSやJ1939の一般的な知識。メッセージ例とNRCの一覧も、特に印がなければこれにあたる。</td></tr></table></section>
 """
     page("index", SITE, hero, body, bands=True, desc="UDSを中心とした車載診断通信の日本語ガイド")
 
@@ -639,6 +644,62 @@ def build_others():
     page("others", "そのほかの規格の案内", hero, body, active="docs", desc="ISO 14229-2、15765-2、13400-2、ODXなどの案内")
 
 
+def build_j1939():
+    w = "j1939"
+    F = lambda t: fmt(t, "", w)
+    hero = '<h1>J1939の診断は、ECUが自分から故障を知らせる</h1><p>トラック、バス、建機などで使うSAE J1939の診断です。UDSと違い、故障の一覧（DM1）を、だれにも聞かれなくても送り続けます。</p>'
+    dm1 = msg("ECU", [("18FECA00", "CAN ID", "sid"), ("04 FF", "ランプ：黄が点灯", "sub"), ("6E 00 03", "SPN 110、FMI 3", "id"), ("01", "1回目", "dat"), ("FF FF", "余り", "dat")])
+    cards = "".join(f'<tr><th scope="row">{a}</th><td data-l="1バイト目の位置">ビット{c}</td><td data-l="点灯だけなら"><code>{d}</code></td><td data-l="意味">{e}</td></tr>' for a, c, d, e in J.LAMPS)
+    body = '<p class="jump">' + "".join(f'<a href="#{i}">{t}</a>' for i, t in (("dm1", "DM1とは"), ("lamp", "ランプ"), ("dtc", "SPNとFMI"), ("multi", "2件以上"), ("list", "DMの一覧"), ("uds", "UDSとの対応"), ("fail", "読めないとき"), ("read", "もとの文書"))) + "</p>"
+    body += f"""<section id="dm1"><h2>DM1：今の故障の放送</h2>
+<p>DMはDiagnostic Message（診断メッセージ）の略です。DM1には、今起きている故障と、点けるべき警告灯が入っています。メーターはこれを受け取って、ランプや故障コードを出します。 {F("[[jdcm:1.1]]")}</p>
+<div class="talk">{dm1}</div>
+<p>この例は「冷却水温センサー（SPN 110）の電圧が高すぎる（FMI 3）。黄色の警告灯を点けて」という意味です。</p>
+<ul><li>約1秒ごとに送ります。故障が増減したときも、その場で送ります。ただし、同じ故障の変化は1秒に1回までです。 {F("[[jdcm:7.7.1.1]]")}</li>
+<li>故障がなくても送り続けます。そのときは、SPNとFMIを0にするのが一般的です。例：<code>00 FF 00 00 00 00 FF FF</code></li>
+<li>CAN ID <code>18FECA00</code>は、優先度6、PGN 0xFECA（65226）、送り主0x00に分かれます。0x00は1台目のエンジンの番号です。</li></ul>
+<h3>UDSとの違い</h3>{table(("", "UDS", "J1939"), J.DIFF, w, "cmp")}</section>
+
+<section id="lamp"><h2>ランプ：1〜2バイト目</h2>
+<p>1バイト目が点灯、2バイト目が点滅です。どちらも、4つのランプに2ビットずつ割り当てます。 {F("[[dem:7.10.1]]")}</p>
+<table class="stack cmp"><thead><tr><th>ランプ</th><th>1バイト目の位置</th><th>点灯だけなら</th><th>意味</th></tr></thead>{cards}</table>
+<ul><li>1バイト目の2ビット：00が消灯、01が点灯。黄とMILが点くなら <code>44</code> です。</li>
+<li>2バイト目の2ビット：00がゆっくり点滅、01が速い点滅、11が点滅しない。どれも点滅しないなら <code>FF</code> です。 {F("[[dem:7.10.1.3]]")}</li>
+<li>ランプは、故障1件ごとではなく、そのECUの全部の故障をまとめた結果です。 {F("[[jdcm:7.7.1]]")}</li></ul></section>
+
+<section id="dtc"><h2>SPNとFMI：3〜6バイト目</h2>
+<p>故障1件は4バイトです。2件目からは、この4バイトを後ろに足していきます。例の <code>6E 00 03 01</code> を分けます。</p>
+{table(("バイト", "例", "中身"), J.BYTES, w)}
+<p>SPNは19ビットあり、3つのバイトに分かれています。上位3ビットがFMIと同じバイトに入るので、大きなSPNでは注意が要ります。</p>
+<div class="talk">{msg("例", [("08", "下位", "id"), ("F0", "中位", "id"), ("E4", "上位3ビット＋FMI", "nrc"), ("02", "2回", "dat")])}</div>
+<ol class="steps"><li><b>E4を分ける</b><span>2進数で111と00100。SPNの上位は7、FMIは4。</span></li><li><b>SPNをつなぐ</b><span>7、F0、08の順で0x7F008。10進数で520200。</span></li><li><b>意味を調べる</b><span>520192以上はメーカー独自の番号。メーカーの資料を見る。</span></li></ol>
+<h3 id="fmi">よく見るFMI</h3>{table(("FMI", "意味", "まず疑うこと"), J.FMI, w)}
+<p class="hint">FMIは0〜31です。全部の正式な定義は、SAEの文書にあります。</p></section>
+
+<section id="multi"><h2>故障が2件以上のとき</h2>
+<p>ランプの2バイトと故障1件で6バイト。2件になると10バイトで、CANの8バイトに収まりません。そこで、BAMという一斉送信で分けて送ります。 {F("[[jtp:7.1]] [[jtp:7.5.4.3]]")}</p>
+<div class="talk">{msg("予告", [("1CECFF00", "CAN ID", "sid"), ("20", "BAM", "sub"), ("0A 00", "全部で10バイト", "dat"), ("02", "2通", "dat"), ("FF", "予約", "dat"), ("CA FE 00", "中身はDM1", "id")])}
+{msg("1通目", [("1CEBFF00", "CAN ID", "sid"), ("01", "番号", "sub"), ("04 FF", "ランプ", "dat"), ("6E 00 03 01", "1件目", "id"), ("64", "2件目の始まり", "nrc")])}
+{msg("2通目", [("1CEBFF00", "CAN ID", "sid"), ("02", "番号", "sub"), ("00 04 01", "2件目の続き", "nrc"), ("FF FF FF FF", "余り", "dat")])}</div>
+<p>2件目は <code>64 00 04 01</code>。油圧（SPN 100）の信号の電圧が低すぎる（FMI 4）、と読めます。</p>
+<ul><li>ISO-TPと違い、受け手は「続けてよい」と返しません。送り手が、決まった間隔（標準は50ms）を空けて送ります。 {F("[[jtp:7.5.4.3]] [[p:common#tp|ISO-TPの分割]]")}</li>
+<li>故障が20件あると、BAMで送れる量の約3分の2を使います。そのため、AUTOSARには載せる件数の上限を決める設定があります。 {F("[[jdcm:7.7.1.1]]")}</li></ul></section>
+
+<section id="list"><h2>DMの一覧</h2><p>よく出るものだけです。DM1以外の多くは、テスターが聞いて初めて答えます。 {F("[[jdcm:7.1.1]]")}</p>
+{table(("名前", "PGN（16進）", "中身", "いつ送るか", "もと"), J.DMS, w)}
+<h3>聞き方と消し方</h3><p>テスターの番号を0xF9、ECUを0x00とした例です。左の8桁がCAN IDです。</p>{seq(J.SEQ)}</section>
+
+<section id="uds"><h2>UDSとの対応</h2><p>AUTOSARのDemは、1つの故障の記録を、UDSにもJ1939にも出せます。DMごとに、UDSの状態ビットのどれを見るかが決まっています。 {F("[[dem:7.10.1]] [[p:common#dtc|DTCの状態ビット]]")}</p>
+{table(("J1939", "近いUDSのサービス", "UDSで見るなら"), J.UDS, w, "cmp")}
+<p class="hint">サービスの対応は、役目が近いという意味です。形式や条件は同じではありません。</p></section>
+
+<section id="fail"><h2>見えない、読めないとき</h2>{table(("困りごと", "よくある理由", "次に見る所"), J.FAIL, w, "wide1")}</section>
+
+<section id="read"><h2>もとの文書</h2>{table(("知りたいこと", "文書", "読み方"), J.LOOK, w)}
+<p class="hint">SAEの文書は有料のため、本文を確認していません。印のない説明とメッセージ例は、一般的な知識と公開されている解説によります。設計には、SAEの原文を使ってください。</p></section>"""
+    page("j1939", "J1939の診断", hero, body, desc="SAE J1939のDM1、SPN、FMIの読み方と、UDSとの対応")
+
+
 def build_words():
     hero = f"<h1>用語集</h1><p>よく出る{len(W.WORDS)}語を、1行で説明します。</p>"
     rows = "".join(f'<tr class="row" id="w{i}"><th scope="row">{esc(a)}</th><td>{esc(m)}</td><td>{fmt(l, "", "words/" + a)}</td></tr>' for i, (a, m, l) in enumerate(W.WORDS))
@@ -673,7 +734,7 @@ def check_links(search):
 
 
 if __name__ == "__main__":
-    for f in (build_index, build_where, build_docs, build_common, build_services, build_iso, build_vj, build_cdd, build_vector, build_books, build_repro, build_security, build_others, build_words):
+    for f in (build_index, build_where, build_docs, build_common, build_services, build_iso, build_vj, build_cdd, build_vector, build_books, build_repro, build_security, build_others, build_j1939, build_words):
         f()
     n = check_links(build_search())
     if errors:
